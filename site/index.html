@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="modern">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三国全书 · 展示层原型</title>
+<meta name="description" content="三国全书：每句话都带来源层级与出处的三国资料库（示例数据原型）">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23b3342a'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='serif'%3E三%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#app">跳到正文</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/" aria-label="三国全书 首页">
+      <span class="seal" aria-hidden="true"><i>三国</i><i>全书</i></span>
+      <span class="brand-t"><b>三国全书</b><small>以史为本 · 以文为证</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="#/">首页</a>
+      <a href="#/categories">分类</a>
+      <a href="#/category/source">来源 / 文献</a>
+      <a href="#/category/dispute">争议</a>
+      <a href="#/about">阅读指南</a>
+    </nav>
+    <form class="hsearch" id="hsearch" role="search" autocomplete="off">
+      <input id="q" type="search" placeholder="搜人物、事件、器物、字号…" aria-label="搜索">
+      <button type="submit" aria-label="搜索">搜</button>
+      <div class="suggest" id="suggest" hidden></div>
+    </form>
+    <div class="tools">
+      <button id="themeBtn" class="tbtn" type="button" title="切换外观">古籍</button>
+      <button id="menuBtn" class="tbtn menu" type="button" aria-label="菜单" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <div class="demo-banner" role="note">示例数据，待核对 · 本站所有条目、引文位置均为占位，不是真实录入。</div>
+</header>
+
+<main id="app" tabindex="-1">加载中…</main>
+
+<div class="overlay" id="overlay" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="出处详情" hidden>
+  <div class="drawer-h"><b>出处详情</b><button id="drawerClose" class="tbtn" type="button" aria-label="关闭">✕</button></div>
+  <div class="drawer-b" id="drawerBody"></div>
+</aside>
+
+<footer class="foot">
+  <div>三国全书 · 展示层原型 v0.1　数据：<a href="data/sample.json">data/sample.json</a>（示例）　<a href="#/about">阅读指南</a></div>
+  <div>纯静态 · 无外部依赖 · 数据格式与《通用资料录入模板》一致</div>
+</footer>
+<script src="data/sample.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
