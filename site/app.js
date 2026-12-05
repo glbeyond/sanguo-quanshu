@@ -21,10 +21,10 @@ const uniMap = {}; D.entities.forEach(e => { if (e.uni) (uniMap[e.uni] = uniMap[
 const REG = {};  // 所有可点开出处的记录
 [['statements'],['participations'],['careers'],['holdings'],['quantities']].forEach(([k]) => (D[k]||[]).forEach(r => REG[r.id] = r));
 D.entities.forEach(e => REG[e.id] = e);
-D.comparisons.forEach(c => c.cols.forEach((col,i) => { col.id = c.id+'#'+i; col.ev = [{p:col.p, loc:'〔卷章页码待填〕', support:'〔待标〕'}]; col.st = col.status; REG[col.id] = col; }));
-D.entities.filter(e => e.claims).forEach(d => d.claims.forEach((c,i) => { c.id = d.id+'#'+i; c.ev=[{p:c.p,loc:'〔卷章页码待填〕',support:'〔待标〕'}]; c.st='待核对'; REG[c.id]=c; }));
-const REL_REVERSE = { '领导者':'领导的势力', '关联':'关联条目', '结义兄弟':'结义兄弟' };
-const STATUS_TIP = { '已知':'来源明确', '推定':'由来源推断', '有争议':'来源之间冲突', '史料不详':'已查范围内无可靠记载', '尚未整理':'尚未核对（示例数据默认值）', '待核对':'尚未核对' };
+D.comparisons.forEach(c => c.cols.forEach((col,i) => { col.id = c.id+'#'+i; col.ev = [{p:col.p, loc:'第一回 ¶'+passages[col.p].n, quote:col.text, support:'直接记载'}]; col.st = col.status; REG[col.id] = col; }));
+D.entities.filter(e => e.claims).forEach(d => d.claims.forEach((c,i) => { c.id = d.id+'#'+i; c.ev=[{p:c.p,loc:'第一回 ¶'+passages[c.p].n,quote:c.text,support:'直接记载'}]; c.st='待核对'; REG[c.id]=c; }));
+const REL_REVERSE = {}; (D.relTypes || []).forEach(r => REL_REVERSE[r.rel] = r.rev);
+const STATUS_TIP = { '已知':'文本中明确记载（不等于史实）', '推定':'由来源推断', '有争议':'来源之间冲突', '史料不详':'已查范围内无可靠记载', '尚未整理':'尚未核对（默认值）', '待核对':'尚未核对' };
 
 /* ---------- 小工具 ---------- */
 function rich(s) {  // 转义 + [[id|文字]] 内链 + 〔占位〕高亮
@@ -57,7 +57,7 @@ function badge(r) {  // 层级徽章：点开出处
 }
 function cite(r) {
   return '<span class="cite">' + (r.ev||[]).map(v => { const p = passages[v.p]; if(!p) return ''; const s = byId[p.src];
-    return `${esc(s.name)}〔${esc(p.edn?edName(p):'')}〕· ${esc(p.id)} · ${esc(v.loc)}`; }).join('；') + '</span>';
+    return `${esc(s.name)} · ${esc(v.loc)}「${esc(v.quote||'')}」`; }).join('；') + '</span>';
 }
 function edName(p){ const s = byId[p.src]; const e = s.editions.find(x => x.id === p.edn); return e ? e.name.replace(/[〔〕]/g,'') : ''; }
 function sentence(st) { return st.desc ? rich(st.o.t) : `<span class="rel">${esc(st.rel)}</span>${rich(st.o.t)}${st.q?` <small class="q">（${rich(st.q)}）</small>`:''}`; }
@@ -86,7 +86,7 @@ function toc(secs) {
 }
 function infoRow(k, v) { return `<tr><th>${esc(k)}</th><td>${v}</td></tr>`; }
 function crumbs(list) { return `<nav class="crumbs" aria-label="面包屑">${list.map(c => c[1] ? `<a href="${c[1]}">${esc(c[0])}</a>` : `<span>${esc(c[0])}</span>`).join(' › ')}</nav>`; }
-function demoTag() { return `<span class="demo-tag" title="全部为示例数据">示例数据 · 待核对</span>`; }
+function demoTag() { return `<span class="demo-tag" title="${esc(D.meta.notice)}">${esc(D.meta.dataset.replace(/（.*）/,''))} · 待人工核对</span>`; }
 function page(html, title) { $('#app').innerHTML = html; document.title = (title ? title + ' · ' : '') + '三国全书'; applyFilter(); }
 function table(head, rows, cls) {
   return `<div class="tw"><table class="tbl ${cls||''}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
@@ -132,8 +132,8 @@ function metaBox(e, extra) {
 }
 
 /* ---------- 参与记录 / 战绩（自动汇总） ---------- */
-function evLevel(e) { const m = /^(战争|战役|战斗|个人事件|政治|外交|经济|文化|自然)/.exec(e.f['类型'] || ''); return m ? m[1] : '其他'; }
-const MIL = ['战争','战役','战斗'];
+function evLevel(e) { const m = /^(战争|战役|战斗|个人交锋|军事行动|个人事件|政治事件|异象事件|社会事件)/.exec(e.f['类型'] || ''); return m ? m[1] : '其他'; }
+const MIL = ['战争','战役','战斗','个人交锋'];
 function parTable(rows, by) {
   return table(by === 'person' ? ['事件','类型','体系','角色','功劳归属','结果','出处'] : ['人物','体系','角色','功劳归属','结果','出处'],
     rows.map(r => { const ev_ = byId[r.event];
@@ -148,8 +148,7 @@ function recordSummary(rows) {
   D.systems.forEach(s => {
     const rs = mil.filter(r => r.sys === s); if (!rs.length) return;
     const lv = MIL.map(l => [l, rs.filter(r => evLevel(byId[r.event]) === l).length]).filter(x => x[1]);
-    const win = rs.filter(r => /^胜利/.test(r.result.replace(/^〔[^〕]*〕/,''))).length;
-    out.push(`<div class="sbox" data-sys="${s}">${sysChip(s)} <b>${rs.length}</b> 条　${lv.map(x => x[0]+' '+x[1]).join(' · ')}　其中结果记为“胜利”：${win} 条〔示例，待核对〕</div>`);
+    out.push(`<div class="sbox" data-sys="${s}">${sysChip(s)} <b>${rs.length}</b> 条　${lv.map(x => x[0]+' '+x[1]).join(' · ')}　（各条结果见下表，原样摘录）</div>`);
   });
   return `<div class="summ"><div class="summ-t">自动汇总（由下方参与记录统计，无需手写）</div>${out.join('')}
    <p class="note">口径：各体系分开计数、<b>不相加</b>；战争 / 战役 / 战斗分层计数、不重复累计；只统计已收录的记录，<b>不代表此人完整战绩</b>。</p></div>`;
@@ -157,44 +156,60 @@ function recordSummary(rows) {
 
 /* ---------- 页面：首页 ---------- */
 function typeCount(t) { return t === 'person' ? Object.keys(uniMap).filter(u => uniMap[u].some(e => e.type==='person')).length : D.entities.filter(e => e.type === t).length; }
+function coverage() {
+  const cnt = {}; Object.values(REG).forEach(r => (r.ev||[]).forEach(v => { if (r.type === 'source') return; cnt[v.p] = (cnt[v.p]||0) + 1; }));
+  return D.passages.map(p => ({ p, n: cnt[p.id] || 0 }));
+}
 function viewHome() {
   const stubs = D.entities.filter(e => e.stub);
   const open = D.entities.filter(e => e.type === 'dispute');
   const batches = D.batches.slice().reverse();
+  const src = D.entities.find(e => e.type === 'source');
+  const cov = coverage(); const maxn = Math.max.apply(null, cov.map(c => c.n)) || 1;
+  const nStm = D.statements.length, nRec = D.participations.length + D.careers.length + D.holdings.length + D.quantities.length;
   const html = `
   <section class="hero">
     <h1>每一句话，都看得见出处</h1>
-    <p class="sub">历史、演义、民间、游戏分层并列；每条陈述标注来源层级（L1–L5）与段落编号，点开即见出处。</p>
-    <form class="bigsearch" id="bigsearch" autocomplete="off"><input id="bq" type="search" placeholder="试试：刘备、玄德、桃园、青龙偃月刀…" aria-label="搜索全站"><button type="submit">搜索</button></form>
-    <div class="quick">快速入口：${A('UNI-DEMO-0001','刘备（人物）')} · ${A('EVT-DEMO-0003','黄巾起义（战争）')} · ${A('EVT-DEMO-0001','桃园结义（事件）')} · ${A('OBJ-DEMO-0001','青龙偃月刀（器物）')} · ${A('LOC-DEMO-0001','涿郡（地点）')} · ${A('DSP-DEMO-0001','桃园结义是否史实（争议）')}</div>
+    <p class="sub">当前数据：${esc(D.meta.dataset)}，待人工核对。每条陈述都带来源层级（L1–L5）和第一回的段落编号与原文引文，点开即见出处。</p>
+    <form class="bigsearch" id="bigsearch" autocomplete="off"><input id="bq" type="search" placeholder="试试：刘备、玄德、桃园、青龙偃月刀、曹操…" aria-label="搜索全站"><button type="submit">搜索</button></form>
+    <div class="quick">快速入口：${D.meta.featured.map(f => A(f[0], f[1])).join(' · ')}</div>
   </section>
 
-  <section class="blk"><h2>分类入口</h2>
+  <section class="blk"><h2>分类入口<small class="h2n">${esc(D.meta.dataset)}</small></h2>
     <div class="cards">${D.types.map(t => `<a class="card" href="#/category/${t.id}"><b>${esc(t.name)}</b><span class="n">${typeCount(t.id)}</span><small>${esc(t.desc)}</small></a>`).join('')}</div>
+    <p class="small stats">本回共录入 ${D.entities.length} 条资料、${nStm} 条通用陈述、${D.participations.length} 条参与记录、${D.careers.length} 条履历、${D.holdings.length} 条持有记录、${D.quantities.length} 条数量记录；原文 ${D.meta.paragraphs} 段。</p>
   </section>
 
   <section class="blk two">
     <div><h2>最近录入</h2>
       ${batches.map(b => { const s = byId[b.src]; const es = D.entities.filter(e => e.batch === b.id);
-        return `<div class="bat"><div class="bat-h"><a href="#/batch/${b.id}"><b>${esc(b.id)}</b></a> ${layerTag(b.layer)} ${sysChip(b.system)} ${rsChip(b.status)} <span class="ph">${esc(b.date)}</span></div>
+        const by = {}; es.forEach(e => by[e.type] = (by[e.type]||0) + 1);
+        return `<div class="bat"><div class="bat-h"><a href="#/batch/${b.id}"><b>${esc(b.id)}</b></a> ${layerTag(b.layer)} ${sysChip(b.system)} ${rsChip(b.status)} <span class="ph2">${esc(b.date)}</span></div>
         <div class="bat-s">${A(s.id)} · ${rich(b.scope)}</div>
-        <div class="bat-e">${es.map(e => A(e.id, e.name + (e.type==='person'||e.type==='game' ? '（'+e.system+'）' : ''))).join('、')}</div></div>`; }).join('')}
-      <p class="more"><a href="#/category/source">查看全部来源 / 文献 →</a></p>
+        <div class="bat-e">${D.types.filter(t => by[t.id]).map(t => `<a href="#/category/${t.id}">${esc(t.name)} ${by[t.id]}</a>`).join(' · ')}</div>
+        <div class="bat-s small">${rich(b.note)}</div></div>`; }).join('')}
+      <h3>录入的人物（部分）</h3>
+      <div class="chips">${Object.keys(uniMap).slice(0, 14).map(u => `<a href="#/person/${u}">${esc(uniMap[u][0].name)}</a>`).join('')}<a class="more" href="#/category/person">全部 ${typeCount('person')} 位 →</a></div>
+      <p class="more"><a href="#/source/${src.id}">查看原文与段落索引 →</a></p>
     </div>
     <div>
       <h2>来源层级</h2>
-      <ul class="layers">${D.layers.map(l => `<li><a href="#/layer/${l.id}">${layerTag(l.id)} <b>${esc(l.name)}</b></a><small>${esc(l.eg)}</small></li>`).join('')}</ul>
+      <ul class="layers">${D.layers.map(l => { const n = D.entities.filter(e => e.layer === l.id && e.type !== 'source').length; return `<li><a href="#/layer/${l.id}">${layerTag(l.id)} <b>${esc(l.name)}</b> <span class="cnt">${n ? n + ' 条' : '尚未录入'}</span></a><small>${esc(l.eg)}</small></li>`; }).join('')}</ul>
       <h2 class="h2s">知识体系</h2>
-      <div class="syss">${D.systems.map(s => `<a href="#/search?sys=${encodeURIComponent(s)}">${sysChip(s)}</a>`).join('')}</div>
-      <p class="small">每条陈述同时标“体系”与“层级”：体系说它属于哪一套知识，层级说它的来源有多近。</p>
+      <div class="syss">${D.systems.map(s => { const n = D.entities.filter(e => e.system === s && e.type !== 'source').length; return `<a href="#/search?sys=${encodeURIComponent(s)}">${sysChip(s)}<small>${n ? n : '尚未整理'}</small></a>`; }).join('')}</div>
+      <p class="small">目前只录入了“演义”体系的一部作品；历史、民间、艺术、游戏、研究各页签显示“尚未整理”，不代表没有。</p>
     </div>
+  </section>
+
+  <section class="blk"><h2>原文覆盖<small class="h2n">${D.meta.paragraphs} 段</small></h2>
+    <div class="covgrid">${cov.map(c => `<a href="#/source/${src.id}?goto=p-${c.p.id}" style="--a:${(0.12 + 0.88 * c.n / maxn).toFixed(2)}" title="¶${c.p.n} ${esc(c.p.topic)} · ${c.n} 条记录引用"><b>¶${c.p.n}</b><small>${c.n}</small></a>`).join('')}</div>
+    <p class="small">每个格子是原文一段，数字是引用它的记录数；颜色越深，这一段被抽取得越多。</p>
   </section>
 
   <section class="blk two">
     <div><h2>待建设词条<small class="h2n">红链接</small></h2>
-      <ul class="plain">${stubs.map(s => `<li>${A(s.id)} ${sysChip(s.system)} <small>${esc(s.f['类型']||'').replace(/〔[^〕]*〕/g,'')}</small></li>`).join('')}</ul>
-      <p class="small">被引用但尚未建页的词条，录入后自动变成正常链接。</p></div>
-    <div><h2>争议入口</h2>${disputeCards(open)}<p class="more"><a href="#/category/dispute">全部争议 →</a></p></div>
+      ${stubs.length ? '<ul class="plain">' + stubs.map(s => `<li>${A(s.id)} ${sysChip(s.system)}</li>`).join('') + '</ul>' : '<p class="none">暂无。被引用却尚未建页的词条会出现在这里。</p>'}</div>
+    <div><h2>争议 / 异写提示</h2>${disputeCards(open)}<p class="more"><a href="#/category/dispute">全部 →</a></p></div>
   </section>`;
   page(html, '首页');
   const f = $('#bigsearch'); f.addEventListener('submit', ev => { ev.preventDefault(); location.hash = '#/search?q=' + encodeURIComponent($('#bq').value.trim()); });
@@ -228,7 +243,7 @@ function viewPerson(uni) {
     return es.length ? es.map(e => `<a class="idchip on" data-sys="${s}" href="#/${e.type==='game'?'game/'+e.id:'person/'+uni}" title="${esc(e.id)}">${sysChip(s)}<code>${esc(e.id)}</code></a>`).join('')
                      : `<span class="idchip off" title="该体系尚未整理（不代表没有）">${sysChip(s)}<em>尚未整理</em></span>`; }).join('');
 
-  const infoFacts = ['字','籍贯','出身','生卒'].map(k => {
+  const infoFacts = ['字','小字','称号','籍贯','居地','年龄','外貌'].map(k => {
     const fs = facts.filter(f => f.rel === k); if (!fs.length) return '';
     return infoRow(k, fs.map(f => `<div class="irow" data-sys="${esc(f.sys)}">${sysChip(f.sys)} ${rich(f.o.t)} ${badge(f)}${cite(f)}</div>`).join(''));
   }).join('');
@@ -237,18 +252,19 @@ function viewPerson(uni) {
     <table class="ib">
       ${infoRow('统一编号', `<code>${esc(uni)}</code>`)}
       ${infoRow('体系分身', `<div class="idchips">${idChips}</div>`)}
-      ${aliases.length ? infoRow('别名 / 字号', aliases.map(esc).join('、') + ' <small>〔示例〕</small>') : ''}
+      ${aliases.length ? infoRow('别名 / 字号', aliases.map(esc).join('、')) : ''}
       ${tags.map(t => infoRow('身份标签', `<div class="irow" data-sys="${esc(t.sys)}">${sysChip(t.sys)} ${rich(t.t)} ${badge(t.r)}${cite(t.r)}</div>`)).join('')}
       ${infoFacts}
     </table>
     <p class="ib-n">同名而不同体系的“分身”各自独立记录、各有出处；本页只是把它们并列在一起。</p></aside>`;
 
-  const secs = [['rec','参与记录与战绩'],['car','履历'],['hld','持有器物'],['rel','人物关系'],['game','游戏设定'],['cmp','来源对照'],['dsp','相关争议'],['lit','文献索引'],['edit','编辑信息']];
+  const secs = [['fact','基本资料与事迹'],['rec','参与记录与战绩'],['car','履历'],['hld','持有器物'],['rel','人物关系'],['game','游戏设定'],['cmp','来源对照'],['dsp','相关争议'],['lit','文献索引'],['edit','编辑信息']];
   const lead = `<div class="lead">
     ${leads.map(s => `<p class="lp" data-sys="${esc(s.sys)}">${sysChip(s.sys)} ${stmtLine(s)}</p>`).join('')}
     ${toc(secs)}</div>`;
 
   const rest = [
+    section('fact','基本资料与事迹', facts.length ? table(['关系 / 属性','内容','状态','出处'], facts.map(f => `<tr data-sys="${esc(f.sys)}"><td>${esc(f.rel)}</td><td>${rich(f.o.t)}${f.q?` <small class="q">（${rich(f.q)}）</small>`:''}</td><td>${stChip(f.st)}</td><td>${badge(f)}${cite(f)}</td></tr>`)) : noRec('尚无陈述。'), {note:'每行一条陈述，均带出处'}),
     section('rec','参与记录与战绩', recordSummary(parts) + (parts.length ? parTable(parts.slice().sort((a,b)=>a.sys.localeCompare(b.sys)),'person') : noRec('尚无参与记录。')), {note:'自动汇总'}),
     section('car','履历', (cars.length||carsRev.length) ? table(['体系','对象 / 官职 / 势力','类型','时期','出处'],
         cars.map(r => `<tr data-sys="${esc(r.sys)}"><td>${sysChip(r.sys)}</td><td>${rich(r.target)}</td><td>${rich(r.rtype)}</td><td>${rich(r.period)}</td><td>${badge(r)}${cite(r)}</td></tr>`)
@@ -302,10 +318,10 @@ function viewEntity(type, id) {
     const kids = D.entities.filter(x => x.parent === e.id), par = e.parent ? byId[e.parent] : null;
     const parts = D.participations.filter(r => r.event === e.id), q = D.quantities.filter(r => r.event === e.id);
     recs = recs.concat(parts, q);
-    secs.push(['tree','事件层级']); body.push(section('tree','事件层级',
-      `<ul class="tree">${par ? `<li>上级：${A(par.id)} ${sysChip(par.system)} <small>${esc(par.f['类型'].replace(/〔[^〕]*〕/g,''))}</small><ul><li class="cur"><b>${esc(e.name)}</b> ${sysChip(e.system)}${kids.length?'<ul>'+kids.map(k=>`<li>${A(k.id)} ${sysChip(k.system)}</li>`).join('')+'</ul>':''}</li></ul></li>` :
-       `<li class="cur"><b>${esc(e.name)}</b> ${sysChip(e.system)}${kids.length?'<ul>'+kids.map(k=>`<li data-sys="${esc(k.system)}">${A(k.id)} ${sysChip(k.system)} <small>${esc(k.f['类型'].replace(/〔[^〕]*〕/g,''))}</small></li>`).join('')+'</ul>':''}</li>`}</ul>
-       <p class="note">战争 → 战役 → 战斗按层级挂接；同一件事在不同体系里是不同的事件记录，靠对照组关联。</p>`));
+    const rootOf = x => x.parent ? rootOf(byId[x.parent]) : x;
+    const tnode = n => { const ks = D.entities.filter(x => x.parent === n.id); return `<li data-sys="${esc(n.system)}" class="${n.id===e.id?'cur':''}">${n.id===e.id?`<b>${esc(n.name)}</b>`:A(n.id)} ${sysChip(n.system)} <small>${esc(n.f['类型'].replace(/〔[^〕]*〕/g,''))}</small>${ks.length?'<ul>'+ks.map(tnode).join('')+'</ul>':''}</li>`; };
+    secs.push(['tree','事件层级']); body.push(section('tree','事件层级', `<ul class="tree">${tnode(rootOf(e))}</ul>
+       <p class="note">战争 → 战役 → 战斗 → 个人交锋按层级挂接；每一层各自有参与记录，统计时分层计数、不重复累计。</p>`));
     if (parts.length || true) { secs.push(['par','参与记录']); body.push(section('par','参与记录', parts.length ? parTable(parts,'event') : noRec('尚无参与记录。'), {note:'人物页的战绩由此自动汇总'})); }
     if (q.length) { secs.push(['qty','数量记录']); body.push(section('qty','数量记录', table(['对象','数值','口径','是否争议','体系','出处'], q.map(r => `<tr data-sys="${esc(r.sys)}"><td>${rich(r.target)}</td><td>${rich(r.value)}</td><td>${rich(r.basis)}</td><td>${rich(r.dispute)}</td><td>${sysChip(r.sys)}</td><td>${badge(r)}${cite(r)}</td></tr>`)) + '<p class="note">数字必须带口径（宣称 / 实际 / 估计…），不同来源的数字不直接合并。</p>')); }
     const lore = D.statements.filter(s => s.o.ref === e.id && byId[s.s] && byId[s.s].type === 'lore');
@@ -365,24 +381,28 @@ function viewStub(e) {
 /* ---------- 页面：来源 / 文献 ---------- */
 function viewSource(e) {
   const ps = D.passages.filter(p => p.src === e.id);
-  const users = {}; Object.values(REG).forEach(r => (r.ev||[]).forEach(v => { if (passages[v.p] && passages[v.p].src === e.id) (users[v.p] = users[v.p] || []).push(r); }));
+  const users = {}; Object.values(REG).forEach(r => { if (r.type === 'source') return; (r.ev||[]).forEach(v => { if (passages[v.p] && passages[v.p].src === e.id) (users[v.p] = users[v.p] || []).push(r); }); });
   const li = layerInfo[e.layer];
-  const used = Object.values(users).reduce((a,b) => a + b.length, 0);
   const bat = D.batches.filter(b => b.src === e.id);
+  const paraHtml = ps.map(p => { const us = users[p.id] || [];
+    const byT = {}; us.forEach(r => { const k = r.type ? types[r.type].name : (r.rel ? '陈述' : r.event && r.who ? '参与记录' : r.obj ? '持有记录' : r.target && r.who ? '履历' : r.event ? '数量记录' : r.tag ? '争议说法' : '对照栏'); byT[k] = (byT[k]||0) + 1; });
+    return `<div class="para" id="p-${p.id}"><div class="para-h"><b>¶${p.n}</b> <span class="tp">${esc(p.kind)}</span> <small>${esc(p.topic)}</small> <code>${p.id}</code></div>
+      <div class="para-t">${esc(p.text)}</div>
+      <details class="para-u"><summary>被引用 ${us.length} 次${Object.keys(byT).length ? '（' + Object.entries(byT).map(x => x.join(' ')).join('，') + '）' : ''}</summary>
+        <ul>${us.map(r => `<li data-sys="${esc(r.sys||r.system||'')}">${recLabel(r)} ${r.st?stChip(r.st):''}</li>`).join('') || '<li class="none">暂无</li>'}</ul></details></div>`; }).join('');
   const html = `${crumbs([['首页','#/'],['来源 / 文献','#/category/source'],[e.name]])}
    <div class="title"><h1>${esc(e.name)}</h1>${demoTag()}${layerTag(e.layer)}</div>
    <article class="entry"><div class="lead">
      <p class="lp"><span class="srcline">${layerTag(e.layer)} <b>${esc(li.name)}</b> · 通常属于「${esc(li.sys)}」体系</span><br>
      <small>来源层级说明：${esc(li.eg)}。层级越靠前越接近当时的记录，但“靠前”≠“一定对”，可信度另行评价。</small></p>
-     ${toc([['ed','版本'],['ps','段落索引'],['sup','支撑条目'],['batch','录入批次'],['cp','版权与使用边界']])}</div>
+     ${toc([['ed','版本'],['text','原文与段落索引'],['batch','录入批次'],['cp','版权与使用边界'],['edit','编辑信息']])}</div>
      <aside class="infobox"><div class="ib-t">${esc(e.name)}</div><div class="ib-sub">作品 / 文献</div><table class="ib">${infoRow('编号',`<code>${e.id}</code>`)}${infoRow('层级',layerTag(e.layer)+' '+esc(li.name))}${Object.entries(e.f).filter(([k])=>k!=='版权').map(([k,v])=>infoRow(k,rich(v))).join('')}</table>
-     <p class="ib-n">字段对应录入模板“作品 / 文献”卡。原文只存在 L0 层，本站不显示、也不凭记忆补写任何引文。</p></aside>
+     <p class="ib-n">字段对应录入模板“作品 / 文献”卡。下方原文即本站所有引文的出处；每条引文都是对应段落的逐字子串。</p></aside>
      <div class="rest">
      ${section('ed','版本', table(['版本编号','版本名','信息'], e.editions.map(x => `<tr><td><code>${x.id}</code></td><td>${rich(x.name)}</td><td>${rich(x.info)}</td></tr>`)))}
-     ${section('ps','段落索引', ps.length ? table(['段落编号','版本','性质','主题（占位）','被引用（记录数）'], ps.map(p => `<tr id="p-${p.id}"><td><code>${p.id}</code></td><td>${esc(edName(p))}</td><td>${esc(p.kind)}</td><td>${rich(p.topic)}</td><td>${(users[p.id]||[]).length} 条</td></tr>`)) + '<p class="note">只记段落编号与性质；原文放在 L0 原始资料层。</p>' : noRec('尚无段落。'), {note:'录入时的最小定位单元'})}
-     ${section('sup','支撑条目', used ? table(['条目 / 记录','体系','状态','段落'], Object.entries(users).flatMap(([pid, rs]) => rs.map(r => `<tr data-sys="${esc(r.sys||r.system||'')}"><td>${recLabel(r)}</td><td>${sysChip(r.sys||r.system)}</td><td>${stChip(r.st)}</td><td><code>${pid}</code></td></tr>`))) : noRec('尚无条目引用本作品。'), {note:'反向索引：这本书支撑了哪些条目'})}
-     ${section('batch','录入批次', bat.length ? bat.map(b => `<div class="bat"><div class="bat-h"><a href="#/batch/${b.id}"><b>${b.id}</b></a> ${layerTag(b.layer)} ${sysChip(b.system)}</div><div class="bat-s">${rich(b.scope)} · ${rich(b.note)}</div></div>`).join('') : noRec('本作品尚未建立录入批次。'))}
-     ${section('cp','版权与使用边界', `<p>${rich(e.f['版权'])}</p><p class="note">示例原型不含任何受版权保护的正文。</p>`)}
+     ${section('text','原文与段落索引', paraHtml, {note:'共 ' + ps.length + ' 段 · 点“被引用”看哪些条目引了这一段'})}
+     ${section('batch','录入批次', bat.length ? bat.map(b => `<div class="bat"><div class="bat-h"><a href="#/batch/${b.id}"><b>${b.id}</b></a> ${layerTag(b.layer)} ${sysChip(b.system)} ${rsChip(b.status)}</div><div class="bat-s">${rich(b.scope)} · ${rich(b.note)}</div></div>`).join('') : noRec('本作品尚未建立录入批次。'))}
+     ${section('cp','版权与使用边界', `<p>${rich(e.f['版权'])}</p><p class="note">本站引用的是公有领域的原文；现代整理本、译文、评论另行判断。</p>`)}
      ${section('edit','编辑信息', metaBox(e))}
      </div></article>`;
   page(html, e.name);
@@ -465,7 +485,7 @@ function viewCategory(type, q) {
   <div class="filters"><div><span class="sb-l">体系</span>${mk('sys','','全部',fs)}${D.systems.map(s => mk('sys',s,s,fs)).join('')}</div>
    <div><span class="sb-l">层级</span>${mk('layer','','全部',fl)}${D.layers.map(l => mk('layer',l.id,l.id,fl)).join('')}</div></div>
   ${table(['名称','体系' + (type==='person'?'分身':''),'层级','状态','关键信息','编号'], items.map(i => `<tr><td><a class="${i.stub?'red':''}" href="${i.href}"><b>${esc(i.name)}</b></a>${i.stub?' <small>待建设</small>':''}</td>
-     <td>${i.systems.map(sysChip).join(' ')}</td><td>${i.layers.map(layerTag).join('')}</td><td>${stChip(i.st)}</td><td class="keyc">${rich(String(i.key).slice(0,60))}</td><td><code>${esc(i.id)}</code></td></tr>`), 'list')}
+     <td>${i.systems.map(sysChip).join(' ')}</td><td>${i.layers.map(layerTag).join('')}</td><td>${stChip(i.st)}</td><td class="keyc">${rich(String(i.key).replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g,'$1').slice(0,60))}</td><td><code>${esc(i.id)}</code></td></tr>`), 'list')}
   ${items.length ? '' : noRec('没有符合条件的条目（也可能是还没整理）。')}`;
   page(html, t.name);
 }
@@ -473,10 +493,11 @@ function viewLayer(l) {
   const li = layerInfo[l]; if (!li) return view404();
   const srcs = D.entities.filter(e => e.type === 'source' && e.layer === l);
   const ents = D.entities.filter(e => e.type !== 'source' && e.layer === l);
+  const groups = D.types.filter(t => t.id !== 'source').map(t => [t, ents.filter(e => e.type === t.id)]).filter(x => x[1].length);
   page(`${crumbs([['首页','#/'],['分类','#/categories'],['层级 '+l]])}<div class="title"><h1>${layerTag(l)} ${esc(li.name)}</h1></div>
   <div class="rest"><p>${esc(li.eg)}　· 通常属于「${esc(li.sys)}」体系。</p>
-  <h2>属于此层的作品</h2>${srcs.length ? '<ul class="plain">' + srcs.map(s => `<li>${A(s.id)} ${sysChip(s.system)}</li>`).join('') + '</ul>' : noRec('暂无。')}
-  <h2>以此层为主要出处的条目</h2>${ents.length ? '<ul class="plain">' + ents.map(e => `<li>${A(e.id, e.name)} <small>${esc(types[e.type].name)}</small> ${sysChip(e.system)}</li>`).join('') + '</ul>' : noRec('暂无。')}</div>`, '层级 ' + l);
+  <h2>属于此层的作品</h2>${srcs.length ? '<ul class="plain">' + srcs.map(s => `<li>${A(s.id)} ${sysChip(s.system)}</li>`).join('') + '</ul>' : noRec('尚未录入。这一层还没有任何作品，页面上对应的内容显示“尚未整理”。')}
+  <h2>以此层为主要出处的条目（${ents.length}）</h2>${groups.length ? groups.map(([t, es]) => `<h3>${esc(t.name)} <small>${es.length}</small></h3><div class="chips">${es.map(e => A(e.id, e.name)).join('')}</div>`).join('') : noRec('暂无。')}</div>`, '层级 ' + l);
 }
 function searchItems() {
   const out = [];
@@ -505,18 +526,19 @@ function hl(t, k) { const s = esc(t); if (!k) return s; const ek = esc(k); retur
 /* ---------- 页面：阅读指南 / 模板说明 / 404 ---------- */
 function viewAbout() {
   page(`${crumbs([['首页','#/'],['阅读指南']])}<div class="title"><h1>阅读指南</h1></div><div class="rest guide">
-  <p>这是《三国全书》展示层的原型。页面上所有条目都是<b>示例数据，待核对</b>，引文、卷数、页码全部是占位。</p>
+  <p>这是《三国全书》展示层原型。<b>当前数据：${esc(D.meta.dataset)}，待人工核对。</b>所有条目都由 AI 从该回原文抽取，每条陈述附逐字引文和段落编号 ¶；尚无人工审核。</p>
   <h2>1. 每句话后面的徽章</h2>
-  <p>句子后面的 ${layerTag('L1')}${layerTag('L3')} 表示它的来源层级，点开看出处（作品、版本、段落编号、同源关系）。多个来源会并排显示多个层级。<span class="sgm">≈</span> 表示“同源标记”：这条与别的来源同源，不算独立证据。没有出处的条目显示 <span class="lt L0">无出处</span>。</p>
+  <p>句子后面的 ${layerTag('L3')} 表示它的来源层级，点开看出处（作品、版本、段落编号、原文引文、同源关系）。多个来源会并排显示多个层级。<span class="sgm">≈</span> 表示“同源标记”。没有出处的条目显示 <span class="lt L0">无出处</span>。</p>
   <h2>2. 来源层级</h2><ul class="layers wide">${D.layers.map(l => `<li>${layerTag(l.id)} <b>${esc(l.name)}</b><small>${esc(l.eg)}</small></li>`).join('')}</ul>
-  <h2>3. 知识体系</h2><p>${D.systems.map(sysChip).join(' ')}　体系决定“这一条属于哪套知识”，各体系独立记录，页面上用“体系切换”并列或单看。切到某体系而该部分没有内容时会写“尚未整理”，<b>这不代表历史或作品里没有</b>。</p>
-  <h2>4. 状态</h2><p>${D.statuses['知识'].map(stChip).join(' ')}</p>
-  <h2>5. 普通阅读 / 研究模式</h2><p>研究模式会在每句话后直接展开出处，适合核对；普通模式只留徽章，适合阅读。</p>
-  <h2>6. 自动汇总</h2><p>人物页的“参与记录与战绩”“履历”“持有器物”“人物关系”“文献索引”，都是由事件、器物等页面里的记录自动汇总出来的，不需要手写，也不会出现与原记录不一致的数字。</p>
-  <h2>7. 这个原型里没有的东西</h2><p>没有 AI 问答、时间轴动画、地图、关系图谱。它只负责把已录入的资料清楚地、可追溯地摆出来。</p>
-  <h2>8. 想换数据？</h2><p>数据在 <a href="data/sample.json">data/sample.json</a>，结构与录入模板一致：条目（10 种资料）、陈述、参与 / 履历 / 持有 / 数量四种记录、对照组、批次。把录入模板导出的 JSON 放进去即可驱动整站。</p></div>`, '阅读指南');
+  <h2>3. 知识体系</h2><p>${D.systems.map(sysChip).join(' ')}　体系决定“这一条属于哪套知识”。本回只录入了“演义”体系；切到其他体系时会写“尚未整理”，<b>这不代表历史或作品里没有</b>。</p>
+  <h2>4. 状态</h2><p>${D.statuses['知识'].map(stChip).join(' ')}　“已知”仅表示<b>本回原文里明确这样写</b>，不代表史实；指代需要推断的写“推定”。</p>
+  <h2>5. 普通阅读 / 研究模式</h2><p>研究模式在每句话后直接展开出处与引文，适合核对；普通模式只留徽章。</p>
+  <h2>6. 自动汇总</h2><p>人物页的“参与记录与战绩”“履历”“持有器物”“人物关系”“文献索引”，由事件、器物等页面里的记录自动汇总；关系会自动反推。</p>
+  <h2>7. 异写与指代提示</h2><p>本回出现的同名异写（如“朱隽 / 朱儁”“封谞 / 封胥”“丈八点钢矛 / 丈八蛇矛”）放在“争议 / 异写”里，仅是同一文本内的提示。</p>
+  <h2>8. 这个原型里没有的东西</h2><p>没有 AI 问答、时间轴动画、地图、关系图谱，也没有历史 / 民间 / 游戏层的数据。</p>
+  <h2>9. 换数据</h2><p>数据在 <a href="data/sample.json">data/sample.json</a>，结构与录入模板一致。</p></div>`, '阅读指南');
 }
-function view404() { page(`<div class="title"><h1>没有找到这一页</h1></div><div class="rest"><p>这个地址没有对应的页面（示例站只收录了少量条目）。<a href="#/">回首页</a>　<a href="#/categories">看分类</a></p></div>`, '未找到'); }
+function view404() { page(`<div class="title"><h1>没有找到这一页</h1></div><div class="rest"><p>这个地址没有对应的页面（目前只收录了《三国演义》第一回的条目）。<a href="#/">回首页</a>　<a href="#/categories">看分类</a></p></div>`, '未找到'); }
 
 /* ---------- 出处抽屉 ---------- */
 function openDrawer(id) {
@@ -533,10 +555,10 @@ function openDrawer(id) {
        <dl><dt>作品</dt><dd><a href="#/source/${s.id}">${esc(s.name)}</a></dd>
        <dt>版本</dt><dd>${rich(s.editions.find(e=>e.id===p.edn).name)}</dd>
        <dt>段落编号</dt><dd><a href="#/source/${s.id}" data-goto="p-${p.id}"><code>${esc(p.id)}</code></a> · ${esc(p.kind)}</dd>
-       <dt>位置</dt><dd>${rich(v.loc)}</dd><dt>支持性质</dt><dd>${rich(v.support)}</dd>
-       <dt>引文</dt><dd><span class="ph">〔引文待从 L0 录入，不凭记忆〕</span></dd></dl></div>`; }).join('')
+       <dt>位置</dt><dd>${esc(v.loc)}</dd><dt>支持性质</dt><dd>${esc(v.support)}</dd>
+       <dt>引文</dt><dd class="quote">「${esc(v.quote)}」</dd></dl></div>`; }).join('')
      : '<div class="evc warn">尚无出处。正式站里，没有出处的陈述不能显示为“已知”。</div>'}
-   <p class="small">审核：${esc(r.rs||'待审')} · 本抽屉对应录入模板“出处”栏：作品 / 版本 / 段落编号 / 位置 / 支持性质。</p>`;
+   <p class="small">审核：${esc(r.rs||'待审')} · 本抽屉对应录入模板“出处”栏：作品 / 版本 / 段落编号 / 位置 / 支持性质 / 引文。</p>`;
   $('#drawer').hidden = false; $('#overlay').hidden = false; document.body.classList.add('lock'); $('#drawerClose').focus();
 }
 function closeDrawer() { $('#drawer').hidden = true; $('#overlay').hidden = true; document.body.classList.remove('lock'); }
