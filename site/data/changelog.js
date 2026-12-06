@@ -7,6 +7,14 @@ window.SANGUO_CHANGELOG = {
   tz: "Europe/Berlin",
   versions: [
     {
+      ver: "V0.5.2", title: "页面加宽", time: "2026-12-06T01:22:40Z",
+      commits: [],
+      notes: [
+        "全站内容区加宽：大屏幕上铺开到约 1480 像素，中等屏幕几乎用满宽度，两侧只留适当边距。",
+        "人物列表等表格铺满内容区，把多出的宽度主要给简介栏，不再在标题线下方留下右侧空条。"
+      ]
+    },
+    {
       ver: "V0.5.1", title: "人物列表行高对齐", time: "2026-12-06T01:08:11Z",
       commits: [],
       notes: [
