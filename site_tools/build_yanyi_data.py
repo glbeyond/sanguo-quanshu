@@ -66,8 +66,25 @@ def person(name, aliases, intro, intro_ev, tag=None, key=None, st="已知"):
     e = entity("person", "PER", name, intro_ev, {"身份标签": tag or NA}, aliases, key, st, uni="UNI-YY%02d-%04d" % (CH, k))
     STM.append({"s": key or name, "rel": "简介", "o": {"t": intro, "ref": None}, "q": "", "ev": EVS(intro_ev), "st": st, "desc": True, "ch": CH})
     return e
-def S(subj, rel, text, ev, ref=None, q="", st="已知", desc=False):
-    STM.append({"s": subj, "rel": rel, "o": {"t": text, "ref": ref}, "q": q, "ev": EVS(ev), "st": st, "desc": desc, "ch": CH})
+def S(subj, rel, text, ev, ref=None, q="", st="已知", desc=False, sys=None):
+    STM.append({"s": subj, "rel": rel, "o": {"t": text, "ref": ref}, "q": q, "ev": EVS(ev), "st": st, "desc": desc, "ch": CH, "sys": sys})
+def REV(src, loc, url=None, quote="", support="网络百科"):
+    return {"src": src, "loc": loc, "url": url, "quote": quote, "support": support, "layer": "L5"}
+def Sres(subj, rel, text, ev, ref=None, q="", st="已知", desc=False):
+    if not isinstance(ev, list): ev = [ev]
+    STM.append({"s": subj, "rel": rel, "o": {"t": text, "ref": ref}, "q": q, "ev": ev, "st": st, "desc": desc, "ch": CH, "sys": "研究"})
+def web_source(name, typ, url=None, aliases=None, key=None):
+    CNT[("SRC", CH)] = max(CNT.get(("SRC", CH), 0), 1)
+    CNT[("EDN", CH)] = max(CNT.get(("EDN", CH), 0), 1)
+    id_ = nid("SRC"); eid = nid("EDN")
+    e = {"id": id_, "type": "source", "name": name, "aliases": aliases or [], "system": "研究", "layer": "L5",
+         "st": "已知", "rs": "待审", "batch": BATS[CH], "sg": None, "ev": [],
+         "f": {"类型": typ, "作者 / 注者": "〔网络百科，编者据公开页面整理〕", "成书年代": "〔未录入〕",
+               "内容年代": "〔未录入〕", "结构": "网页", "保存状态": "〔未录入〕",
+               "版权": "外部网页，版权归原站点；本站只记出处网址，不转载其正文",
+               "网址": url or "〔未记具体篇目〕"},
+         "editions": [{"id": eid, "name": "网络公开页面", "info": ("网址：" + url) if url else "未记具体篇目"}]}
+    ENT.append(e); reg(name, id_, key); return e
 
 # ===================== 人物 =====================
 person("刘备", ["玄德", "备"], "字玄德，中山靖王刘胜之后、汉景帝阁下玄孙，家在涿县楼桑村；与关羽、张飞桃园结为兄弟。",
@@ -215,7 +232,8 @@ SPs("邹靖", [
 SPs("曹操", [
  ("字", "孟德", (14, "姓曹，名操，字孟德")),
  ("小字", "阿瞒，一名吉利", (14, "小字阿瞒，一名吉利")),
- ("籍贯", "{沛国谯郡}", (14, "沛国谯郡人也"), {"ref": "沛国谯郡"}),
+ ("籍贯", "{沛国}", (14, "沛国谯郡人也"), {"ref": "沛国"}),
+ ("籍贯", "{谯郡}", (14, "沛国谯郡人也"), {"ref": "谯郡"}),
  ("外貌", "身长七尺，细眼长髯", (14, "身长七尺，细眼长髯")),
  ("父", "{曹嵩}", (14, "操父曹嵩，本姓夏侯氏"), {"ref": "曹嵩"}),
  ("性格", "幼时好游猎，喜歌舞；有权谋，多机变", (14, "操幼时，好游猎，喜歌舞；有权谋，多机变")),
@@ -329,11 +347,12 @@ place("玉堂", "宫殿", "〔文中未明写〕", (3, "有虹现于玉堂"), ("
 place("五原", "地名（文中作“五原山岸”）", "〔文中未明写〕", (3, "五原山岸，尽皆崩裂"), ("光和元年秋七月，五原山岸尽皆崩裂。", (3, "五原山岸，尽皆崩裂")))
 place("河东解良", "地名", "〔文中未明写〕", (6, "河东解良人也"), ("关羽籍贯。", (6, "河东解良人也")))
 place("江夏竟陵", "地名", "〔文中未明写〕", (5, "乃江夏竟陵人氏"), ("刘焉籍贯。", (5, "乃江夏竟陵人氏")))
-place("沛国谯郡", "地名", "〔文中未明写〕", (14, "沛国谯郡人也"), ("曹操籍贯。", (14, "沛国谯郡人也")))
+place("沛国", "郡级政区", "〔文中未明写〕", (14, "沛国谯郡人也"), ("文中写曹操为“沛国谯郡人”。", (14, "沛国谯郡人也")))
 place("南阳", "地名", "〔文中未明写〕", (14, "南阳何颙见操"), ("何颙所在。", (14, "南阳何颙见操")))
 place("汝南", "地名", "〔文中未明写〕", (14, "汝南许劭，有知人之名"), ("许劭所在。", (14, "汝南许劭，有知人之名")))
 place("中山", "地名", "〔文中未明写〕", (7, "原来二客乃中山大商"), ("张世平、苏双为“中山大商”。", (7, "原来二客乃中山大商")))
 place("顿丘", "地名（文中作“顿丘令”）", "〔文中未明写〕", (14, "后为顿丘令"), ("曹操后为顿丘令。", (14, "后为顿丘令")))
+place("谯郡", "郡级政区", "〔文中未明写〕", (14, "沛国谯郡人也"), ("文中写曹操为“沛国谯郡人”。", (14, "沛国谯郡人也")))
 
 # ===================== 器物 =====================
 def obj(name, typ, first, look, ev, intro, intro_ev, aliases=None, st="已知"):
@@ -745,7 +764,7 @@ for s_ in STM:
     d = dict(s_); c = d.pop("ch"); SCNT[c] = SCNT.get(c, 0) + 1; d["id"] = "ST-YY%02d-%04d" % (c, SCNT[c])
     d["s"] = KEY[s_["s"]]
     if d["o"]["ref"]: d["o"] = {"t": d["o"]["t"], "ref": idof(d["o"]["ref"])}
-    d["sys"] = "演义"; d["sg"] = None
+    d["sys"] = d.pop("sys", None) or "演义"; d["sg"] = None
     STM2.append(d)
 for r in PAR: r["event"] = KEY[r["event"]]; r["who"] = idof(r["who"])
 for r in CAR: r["who"] = idof(r["who"])
