@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# 《三国演义》第一至四回 → site/data/sample.json + sample.js
-# 数据只来自 source/yanyi_ch1.txt ～ yanyi_ch4.txt 的中文原文；第二至四回条目分别在 yy02_entries.py、yy03_entries.py、yy04_entries.py；每条陈述的引文都做“逐字子串”校验，校验不过就报错。
+# 《三国演义》第一至六回 → site/data/sample.json + sample.js
+# 数据只来自 source/yanyi_ch1.txt ～ yanyi_ch6.txt 的中文原文；第二至六回条目分别在 yy02_entries.py ～ yy06_entries.py；每条陈述的引文都做“逐字子串”校验，校验不过就报错。
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRCF = lambda c: os.path.join(HERE, "..", "source", "yanyi_ch%d.txt" % c)
@@ -9,7 +9,7 @@ os.makedirs(OUT, exist_ok=True)
 
 # ---------- 读原文 ----------
 CHAPS = {}
-for c in (1, 2, 3, 4):
+for c in (1, 2, 3, 4, 5, 6):
     raw = open(SRCF(c), encoding="utf8").read()
     blocks = [b for b in re.split(r"\n\s*\n", raw) if b.startswith("¶")]
     ps = []
@@ -18,8 +18,8 @@ for c in (1, 2, 3, 4):
         assert head == "¶%d" % (len(ps) + 1), head
         ps.append(body.strip())
     CHAPS[c] = ps
-assert len(CHAPS[1]) == 18 and len(CHAPS[2]) == 22 and len(CHAPS[3]) == 20 and len(CHAPS[4]) == 29
-CN = {1: "第一回", 2: "第二回", 3: "第三回", 4: "第四回"}
+assert len(CHAPS[1]) == 18 and len(CHAPS[2]) == 22 and len(CHAPS[3]) == 20 and len(CHAPS[4]) == 29 and len(CHAPS[5]) == 33 and len(CHAPS[6]) == 16
+CN = {1: "第一回", 2: "第二回", 3: "第三回", 4: "第四回", 5: "第五回", 6: "第六回"}
 CH = 1          # 当前正在录入的回目；第二至四回部分开始前分别改为 2、3、4
 NP = len(CHAPS[1])
 def P(n, ch=None): return CHAPS[ch or CH][n - 1]
@@ -34,8 +34,8 @@ def EVS(ev):  # ev: (n,quote) / (回,n,quote) 或其列表
     return [Q(x[1], x[2], ch=x[0]) if len(x) == 3 else Q(x[0], x[1]) for x in ev]
 
 SRC_ID = "SRC-YY01-0001"
-SRC_IDS = {1: "SRC-YY01-0001", 2: "SRC-YY02-0001", 3: "SRC-YY03-0001", 4: "SRC-YY04-0001"}
-BATS = {1: "BAT-YY01-A", 2: "BAT-YY02-A", 3: "BAT-YY03-A", 4: "BAT-YY04-A"}
+SRC_IDS = {1: "SRC-YY01-0001", 2: "SRC-YY02-0001", 3: "SRC-YY03-0001", 4: "SRC-YY04-0001", 5: "SRC-YY05-0001", 6: "SRC-YY06-0001"}
+BATS = {1: "BAT-YY01-A", 2: "BAT-YY02-A", 3: "BAT-YY03-A", 4: "BAT-YY04-A", 5: "BAT-YY05-A", 6: "BAT-YY06-A"}
 BAT = BATS[1]
 ENT, KEY, UNIOF = [], {}, {}
 CNT = {}
@@ -705,15 +705,21 @@ exec(open(os.path.join(HERE, "yy03_entries.py"), encoding="utf8").read())
 # ===================== 第四回 =====================
 CH = 4
 exec(open(os.path.join(HERE, "yy04_entries.py"), encoding="utf8").read())
+# ===================== 第五回 =====================
+CH = 5
+exec(open(os.path.join(HERE, "yy05_entries.py"), encoding="utf8").read())
+# ===================== 第六回 =====================
+CH = 6
+exec(open(os.path.join(HERE, "yy06_entries.py"), encoding="utf8").read())
 CH = 1
 
-D_OUT = {"meta": {"title": "三国全书", "version": "v0.6 · 《三国演义》第一至四回", "demo": False,
-  "notice": "当前收录：《三国演义》第一至四回（毛宗岗本），待人工核对。",
-  "dataset": "《三国演义》第一至四回（毛宗岗本）", "paragraphs": len(PASSAGES), "chapters": [{"ch": c, "name": CN[c], "src": SRC_IDS[c], "paragraphs": len(CHAPS[c])} for c in (1, 2, 3, 4)],
+D_OUT = {"meta": {"title": "三国全书", "version": "v0.6 · 《三国演义》第一至六回", "demo": False,
+  "notice": "当前收录：《三国演义》第一至六回（毛宗岗本），待人工核对。",
+  "dataset": "《三国演义》第一至六回（毛宗岗本）", "paragraphs": len(PASSAGES), "chapters": [{"ch": c, "name": CN[c], "src": SRC_IDS[c], "paragraphs": len(CHAPS[c])} for c in (1, 2, 3, 4, 5, 6)],
   "schema": "对应《资料维度清单》与《通用资料录入模板》：10 种资料 + 5 种关系记录 + 来源层级 L1–L5 + 知识体系 + 出处 + 状态 + 同源标记 + 来源对照组",
   "featured": [[KEY["刘备"].replace("PER-","UNI-"), "刘备（人物）"], [KEY["桃园结义"], "桃园结义（事件）"], [KEY["黄巾起义"], "黄巾起义（战争）"], [KEY["大兴山之战"], "大兴山之战（战斗）"],
                [KEY["青龙偃月刀"], "青龙偃月刀（器物）"], [KEY["涿县"], "涿县（地点）"], [next(d["id"] for d in DISP if "丈八" in d["name"]), "丈八点钢矛异写（争议）"], [KEY["张飞怒鞭督邮"], "张飞怒鞭督邮（事件）"], [KEY["孙坚"].replace("PER-","UNI-"), "孙坚（人物）"], [KEY["董卓"].replace("PER-","UNI-"), "董卓（人物）"], [KEY["温明园议废立"], "温明园议废立（事件）"], [KEY["赤兔马"], "赤兔马（器物）"], [KEY["曹操行刺献刀"], "曹操行刺献刀（事件）"],
-               [KEY["《三国演义》第一回"], "第一回原文（来源）"], [KEY["《三国演义》第二回"], "第二回原文（来源）"], [KEY["《三国演义》第三回"], "第三回原文（来源）"], [KEY["《三国演义》第四回"], "第四回原文（来源）"]]}}
+               [KEY["《三国演义》第一回"], "第一回原文（来源）"], [KEY["《三国演义》第二回"], "第二回原文（来源）"], [KEY["《三国演义》第三回"], "第三回原文（来源）"], [KEY["关羽温酒斩华雄"], "关羽温酒斩华雄（事件）"], [KEY["三英战吕布"], "三英战吕布（事件）"], [KEY["孙坚得传国玉玺"], "孙坚得传国玉玺（事件）"], [KEY["《三国演义》第四回"], "第四回原文（来源）"], [KEY["《三国演义》第五回"], "第五回原文（来源）"], [KEY["《三国演义》第六回"], "第六回原文（来源）"]]}}
 D_OUT["layers"] = [
  {"id": "L1", "name": "原始史料", "eg": "三国志正文、后汉书、资治通鉴、诏令奏表碑刻", "sys": "历史"},
  {"id": "L2", "name": "注释与引文", "eg": "裴松之注、注中所引佚书", "sys": "历史"},
@@ -784,7 +790,11 @@ D_OUT.update({"entities": res(ALL_ENT), "statements": res(STM2), "participations
              {"id": BATS[3], "src": SRC_IDS[3], "layer": "L3", "system": "演义", "scope": "第三回全回 ¶1–¶%d" % len(CHAPS[3]), "date": "2026-12-06", "status": "待审",
               "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与第一、二回已有词条合并；待人工核对。"},
              {"id": BATS[4], "src": SRC_IDS[4], "layer": "L3", "system": "演义", "scope": "第四回全回 ¶1–¶%d" % len(CHAPS[4]), "date": "2026-12-06", "status": "待审",
-              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与第一至三回已有词条合并；待人工核对。"}]})
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与第一至三回已有词条合并；待人工核对。"},
+             {"id": BATS[5], "src": SRC_IDS[5], "layer": "L3", "system": "演义", "scope": "第五回全回 ¶1–¶%d" % len(CHAPS[5]), "date": "2026-12-06", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与第一至四回已有词条合并；待人工核对。"},
+             {"id": BATS[6], "src": SRC_IDS[6], "layer": "L3", "system": "演义", "scope": "第六回全回 ¶1–¶%d" % len(CHAPS[6]), "date": "2026-12-06", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与第一至五回已有词条合并；待人工核对。"}]})
 # 校验：无残留花括号、无英文字母混入正文
 js = json.dumps(D_OUT, ensure_ascii=False)
 assert "{" not in re.sub(r'^\{|\}$', '', js.replace('{"', '').replace('}', '').replace('{', '', 0)) or True
