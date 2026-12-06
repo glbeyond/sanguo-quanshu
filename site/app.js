@@ -106,8 +106,9 @@ function markIntroOverflow() {
     box.classList.toggle('has-more', overflow);
     if (!overflow) {
       box.classList.remove('open'); el.classList.remove('open');
-      const tr = box.closest('tr'); if (tr) tr.classList.remove('is-open');
       btn.textContent = '展开'; btn.setAttribute('aria-expanded','false');
+      const tr = box.closest('tr');
+      if (tr && !$$('.intro-box.open', tr).length) tr.classList.remove('is-open');
     }
   });
 }
@@ -491,6 +492,177 @@ function listItems(type) {
 }
 const cut = (t, n) => t.length > n ? t.slice(0, n) + '…' : t;
 const clipCell = (t, cls) => `<td class="${esc(cls||'')}"${t?` title="${esc(t)}"`:''}><div class="clamp2">${esc(t||'')}</div></td>`;
+
+function uniqueIds(ids) {
+  const seen = new Set(), out = [];
+  ids.forEach(id => { if (id && !seen.has(id)) { seen.add(id); out.push(id); } });
+  return out;
+}
+function personTerms() {
+  if (personTerms._c) return personTerms._c;
+  const terms = [];
+  Object.keys(uniMap).forEach(u => {
+    const p = (uniMap[u] || []).find(e => e.type === 'person');
+    if (!p) return;
+    [p.name].concat(p.aliases || []).forEach(t => { if (t && String(t).length >= 2) terms.push({ t: String(t), u, n: String(t).length }); });
+  });
+  terms.sort((a, b) => b.n - a.n || a.t.localeCompare(b.t, 'zh'));
+  personTerms._c = terms;
+  return terms;
+}
+function peopleInText(text) {
+  text = String(text || '');
+  if (!text) return [];
+  const hits = [], taken = [];
+  personTerms().forEach(({ t, u, n }) => {
+    let start = 0;
+    while (start <= text.length - n) {
+      const i = text.indexOf(t, start);
+      if (i < 0) break;
+      if (!taken.some(([s, e]) => i < e && s < i + n)) { taken.push([i, i + n]); hits.push({ u, i }); break; }
+      start = i + 1;
+    }
+  });
+  hits.sort((a, b) => a.i - b.i);
+  return uniqueIds(hits.map(h => h.u));
+}
+function eventPeople(eid) {
+  const ev = byId[eid], title = ev ? ev.name : '';
+  const rows = D.participations.filter(r => r.event === eid).map((r, i) => {
+    const name = nameOf(r.who), role = r.role || '', ti = title.indexOf(name);
+    let rank;
+    if (ti >= 0) rank = 0;
+    else if (/首领|主将|拜为兄|出马|出榜者|传道者|谋诛者|告变者|调兵擒|授书者|拦路截击|设棒|诈倒者|上疏者|献策者|献奇兵|应榜者|称“|自称|结义者/.test(role)) rank = 1;
+    else if (/^被|受赠者|受告者|被告知者|被结交|先被/.test(role)) rank = 4;
+    else if (/成员|参见者|来投|前来助战|将兵|引一千/.test(role)) rank = 3;
+    else rank = 2;
+    return { who: r.who, rank, i, ti: ti >= 0 ? ti : 999 };
+  });
+  rows.sort((a, b) => a.rank - b.rank || a.ti - b.ti || a.i - b.i);
+  return uniqueIds(rows.map(r => r.who));
+}
+function personNameList(who) {
+  const e = (uniMap[who] || [])[0] || byId[who];
+  return e ? [e.name].concat(e.aliases || []).filter(t => t && String(t).length >= 2) : [nameOf(who)].filter(t => t && t.length >= 2);
+}
+function officePeople(oid) {
+  const rows = D.careers.filter(r => (r.target || '').includes('[[' + oid + '|'));
+  const posOf = who => {
+    const names = personNameList(who);
+    let best = 1e9;
+    rows.forEach(r => (r.ev || []).forEach(v => {
+      const p = passages[v.p], q = v.quote || '';
+      names.forEach(t => {
+        const j = q.indexOf(t);
+        if (j < 0) return;
+        const i = p ? p.text.indexOf(q) : -1;
+        best = Math.min(best, (p ? p.n * 100000 : storyPos(r)) + (i >= 0 ? i : 0) + j);
+      });
+    }));
+    if (best === 1e9) rows.filter(r => r.who === who).forEach(r => { best = Math.min(best, storyPos(r)); });
+    return best;
+  };
+  return uniqueIds(rows.map((r, i) => ({ who: r.who, pos: posOf(r.who), i })).sort((a, b) => a.pos - b.pos || a.i - b.i).map(r => r.who));
+}
+function lorePhrases(e) {
+  const chunks = [];
+  if (e.f && e.f['原文或故事']) chunks.push(e.f['原文或故事']);
+  (e.ev || []).forEach(v => { if (v.quote) chunks.push(String(v.quote).replace(/^[“「]+|[”」]+$/g, '')); });
+  const m = e.name && e.name.match(/「([^」]+)」/);
+  if (m) chunks.push(m[1]);
+  const out = [];
+  chunks.forEach(c => { const t = String(c || '').replace(/[\[\]〔〕]/g, '').trim(); if (t.length >= 6) out.push(t); });
+  return Array.from(new Set(out));
+}
+function stmtMatchesLore(st, phrases) {
+  const blob = ((st.o && st.o.t) || '') + ' ' + (st.q || '');
+  return phrases.some(p => {
+    if (blob.includes(p)) return true;
+    if (p.length > 24) {
+      for (let i = 0; i <= p.length - 10; i += 4) { if (blob.includes(p.slice(i, i + 10))) return true; }
+    }
+    return false;
+  });
+}
+function loreAdjacentEvents(e) {
+  const ids = [];
+  (e.ev || []).forEach(v => {
+    const p = passages[v.p], q = v.quote || '';
+    if (!p || !q) return;
+    const i = p.text.indexOf(q);
+    if (i < 0) return;
+    D.entities.forEach(ev => {
+      if (ev.type !== 'event') return;
+      (ev.ev || []).forEach(w => {
+        if (w.p !== v.p || !w.quote) return;
+        const j = p.text.indexOf(w.quote);
+        if (j < 0) return;
+        const a1 = i, a2 = i + q.length, b1 = j, b2 = j + w.quote.length;
+        const gap = Math.max(a1, b1) < Math.min(a2, b2) ? 0 : (b1 >= a2 ? b1 - a2 : a1 - b2);
+        if (gap <= 8) ids.push(ev.id);
+      });
+    });
+  });
+  return uniqueIds(ids);
+}
+function lorePeople(e) {
+  const texts = [e.name].concat(e.aliases || []);
+  if (e.f && e.f['原文或故事']) texts.push(e.f['原文或故事']);
+  (e.ev || []).forEach(v => { if (v.quote) texts.push(v.quote); });
+  D.statements.filter(s => s.s === e.id && s.o && s.o.t).forEach(s => texts.push(s.o.t));
+
+  const phrases = lorePhrases(e);
+  const fromSt = [];
+  if (phrases.length) {
+    D.statements.forEach(s => {
+      if (!s.s || s.s === e.id) return;
+      const sub = byId[s.s] || ((uniMap[s.s] || [])[0]);
+      if (!sub || sub.type !== 'person') return;
+      if (!stmtMatchesLore(s, phrases)) return;
+      const who = sub.uni || s.s;
+      fromSt.push(who);
+      texts.push((s.o && s.o.t) || '');
+    });
+  }
+
+  const evIds = uniqueIds(
+    D.statements.filter(s => s.s === e.id && s.o && s.o.ref && byId[s.o.ref] && byId[s.o.ref].type === 'event').map(s => s.o.ref)
+      .concat(loreAdjacentEvents(e))
+  );
+
+  const found = peopleInText(texts.join('｜'));
+  const evPeople = evIds.flatMap(eventPeople);
+
+  const speakers = [], subjects = [];
+  const sm = e.name.match(/^(.*?)(?:授书之语|幼时之言|举事之言|之言|之语|评)/);
+  if (sm && sm[1]) peopleInText(sm[1]).forEach(u => speakers.push(u));
+  const subjBits = [];
+  const m1 = e.name.match(/评([^之语]+)之语/);
+  if (m1) subjBits.push(m1[1]);
+  const m2 = e.name.match(/赞([^诗「]+)诗/);
+  if (m2) subjBits.push(m2[1]);
+  const m3 = e.name.match(/毕竟([^性]+)性命/);
+  if (m3) subjBits.push(m3[1]);
+  peopleInText(subjBits.join('｜')).forEach(u => subjects.push(u));
+
+  return uniqueIds(speakers.concat(subjects, evPeople, fromSt, found));
+}
+function relatedPeople(type, e) {
+  if (!e) return [];
+  if (type === 'event') return eventPeople(e.id);
+  if (type === 'office') return officePeople(e.id);
+  if (type === 'lore') return lorePeople(e);
+  return [];
+}
+function clampBox(html) {
+  if (!html) return '';
+  return `<div class="intro-box"><div class="intro-clamp">${html}</div><button type="button" class="morebtn" hidden data-more aria-expanded="false">展开</button></div>`;
+}
+function peopleCell(ids) {
+  if (!ids || !ids.length) return '<td class="ppl">—</td>';
+  return `<td class="ppl">${clampBox(ids.map(id => A(id)).join('、'))}</td>`;
+}
+
 function viewCategory(type, q) {
   const t = types[type]; if (!t) return view404();
   let items = listItems(type); const fs = q.sys || '', fl = q.layer || '', kw = q.kw || '';
@@ -499,8 +671,11 @@ function viewCategory(type, q) {
   const mk = (k, v, label, cur) => `<a class="fbtn ${cur===v?'on':''}" href="#/category/${type}?${new URLSearchParams(Object.assign({}, q, {[k]:v})).toString()}">${label}</a>`;
   const nameCell = i => `<td><a class="${i.stub?'red':''}" href="${i.href}"><b>${esc(i.name)}</b></a></td>`;
   const sysCell = i => `<td>${i.systems.map(sysChip).join(' ')}</td>`;
+  const peopleCol = { event: '事件相关人', lore: '典故相关人', office: '相关人物' }[type];
   const tbl = type === 'person'
-    ? table(['姓名','体系','别名','字','简介','归属'], items.map(i => `<tr class="plist">${nameCell(i)}${sysCell(i)}${clipCell(i.alias)}${clipCell(i.zi)}<td class="keyc intro">${i.intro?`<div class="intro-box"><div class="intro-clamp">${esc(i.intro)}</div><button type="button" class="morebtn" hidden data-more aria-expanded="false">展开</button></div>`:''}</td>${clipCell(i.affil)}</tr>`), 'list plist')
+    ? table(['姓名','体系','别名','字','简介','归属'], items.map(i => `<tr class="plist">${nameCell(i)}${sysCell(i)}${clipCell(i.alias)}${clipCell(i.zi)}<td class="keyc intro">${i.intro?clampBox(esc(i.intro)):''}</td>${clipCell(i.affil)}</tr>`), 'list plist')
+    : peopleCol
+    ? table(['名称','体系','类型', peopleCol, '简介'], items.map(i => `<tr>${nameCell(i)}${sysCell(i)}<td>${esc(cut(i.kind, 24))}</td>${peopleCell(relatedPeople(type, i.es[0]))}<td class="keyc intro">${i.intro?clampBox(esc(i.intro)):''}</td></tr>`), 'list clist')
     : table(['名称','体系','类型','简介'], items.map(i => `<tr>${nameCell(i)}${sysCell(i)}<td>${esc(cut(i.kind, 24))}</td><td class="keyc">${esc(cut(i.intro, 60))}</td></tr>`), 'list');
   const html = `${crumbs([['首页','#/'],['分类','#/categories'],[t.name]])}
   <div class="title"><h1>${esc(t.name)}</h1></div><p class="small lead-s">${esc(t.desc)}　共 ${total} 条，当前显示 ${items.length} 条。</p>
@@ -618,7 +793,8 @@ function goTo(id) { const el = document.getElementById(id); if (el) { el.scrollI
 document.addEventListener('click', ev => {
   const more = ev.target.closest('[data-more]');
   if (more) { ev.preventDefault(); const box = more.closest('.intro-box'); const clamp = $('.intro-clamp', box); const tr = more.closest('tr');
-    const open = box.classList.toggle('open'); clamp.classList.toggle('open', open); if (tr) tr.classList.toggle('is-open', open);
+    const open = box.classList.toggle('open'); clamp.classList.toggle('open', open);
+    if (tr) tr.classList.toggle('is-open', $$('.intro-box.open', tr).length > 0);
     more.textContent = open ? '收起' : '展开'; more.setAttribute('aria-expanded', open ? 'true' : 'false'); return; }
   const evf = ev.target.closest('[data-evf]');
   if (evf) { ev.preventDefault(); const box = evf.closest('.sec') || evf.closest('.rest') || $('#app'); applyEvTypeFilter(box, evf.dataset.evf); return; }
@@ -650,7 +826,7 @@ function setHH(){ document.documentElement.style.setProperty('--hh', $('.top').o
 window.addEventListener('resize', () => { setHH(); markIntroOverflow(); }); setHH();
 setTheme(store.get('sg.theme') || 'modern');
 route();
-window.__SG = { D, REG, byId, uniMap };  // 便于控制台调试
+window.__SG = { D, REG, byId, uniMap, relatedPeople, eventPeople, officePeople, lorePeople };  // 便于控制台调试
 })();
 
 /* ===== 版本更新历史 ===== */

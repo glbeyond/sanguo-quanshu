@@ -275,7 +275,23 @@ body:not(.research) .ro{display:none!important}
 .intro-box:not(.open).has-more .morebtn::before{content:"…";margin-right:2px;color:var(--ink)}
 .intro-box.open .morebtn{position:static;display:inline;margin-left:6px;padding:0;background:none;height:auto;box-shadow:none}
 .evf{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.tbl.clist{--plh:1.4em;table-layout:fixed;width:100%;font-size:14px;line-height:var(--plh)}
+.tbl.clist th:nth-child(1){width:24em}
+.tbl.clist th:nth-child(2){width:4.2em}
+.tbl.clist th:nth-child(3){width:12em}
+.tbl.clist th:nth-child(4){width:16em}
+.tbl.clist td{vertical-align:middle}
+.tbl.clist td:first-child{word-break:break-word}
+.tbl.clist tbody tr:not(.is-open) td{height:calc(var(--plh)*2 + 16px);padding-top:8px;padding-bottom:8px;box-sizing:border-box}
+.tbl.clist tbody tr.is-open td{height:auto}
+.tbl.clist td.keyc{font-size:14px;max-width:none}
+.tbl.clist td.ppl{font-size:14px}
+.tbl.clist td.ppl .intro-clamp a{white-space:nowrap}
 @media (max-width:760px){
   .tbl.plist{width:44rem;min-width:44rem}
   .tbl.plist th:nth-child(6),.tbl.plist td:last-child{width:7.5em}
+  .tbl.clist{width:56rem;min-width:56rem}
+  .tbl.clist th:nth-child(1){width:18em}
+  .tbl.clist th:nth-child(3){width:9em}
+  .tbl.clist th:nth-child(4){width:14em}
 }
