@@ -16,6 +16,7 @@ const passages = {}; D.passages.forEach(p => passages[p.id] = p);
 const ploc = p => (p.cn || '第一回') + ' ¶' + p.n;           // 段落位置：回目 + 段号
 const pbase = p => ((p.ch || 1) * 100 + p.n) * 100000;      // 跨回目的原文先后
 const SOURCES = D.entities.filter(e => e.type === 'source');
+const YANYI_SOURCES = SOURCES.filter(e => e.system === '演义');
 const cmps = {}; D.comparisons.forEach(c => cmps[c.id] = c);
 const sgs = {}; D.sgroups.forEach(g => sgs[g.id] = g);
 const types = {}; D.types.forEach(t => types[t.id] = t);
@@ -52,7 +53,12 @@ const sysChip = s => `<span class="sys" data-c="${esc(s)}">${esc(s)}</span>`;
 const stChip = s => `<span class="stc" data-s="${esc(s)}" title="${esc(STATUS_TIP[s]||'')}">${esc(s)}</span>`;
 function layersOf(r) {
   const set = new Set();
-  (r.ev||[]).forEach(v => { const p = passages[v.p]; if (p) set.add(byId[p.src].layer); });
+  (r.ev||[]).forEach(v => {
+    const p = passages[v.p];
+    if (p && byId[p.src]) set.add(byId[p.src].layer);
+    else if (v.src && byId[v.src]) set.add(byId[v.src].layer);
+    else if (v.layer) set.add(v.layer);
+  });
   return Array.from(set).sort();
 }
 function badge(r) {  // 层级徽章：点开出处
@@ -60,8 +66,16 @@ function badge(r) {  // 层级徽章：点开出处
   const inner = ls.length ? ls.map(layerTag).join('') : '<span class="lt L0" title="尚无出处">无出处</span>';
   return `<button type="button" class="evb" data-ev="${esc(r.id)}" aria-label="查看出处">${inner}${r.sg?'<span class="sgm" title="与另一条出自同一来源">≈</span>':''}</button>`;
 }
+function evUrl(v) { return v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.url)}</a>` : ''; }
 function cite(r) {
-  return '<span class="cite">' + (r.ev||[]).map(v => { const p = passages[v.p]; if(!p) return ''; const s = byId[p.src];
+  return '<span class="cite">' + (r.ev||[]).map(v => { const p = passages[v.p];
+    if(!p) {
+      const s = v.src && byId[v.src];
+      const name = s ? s.name : (v.loc || '网络百科');
+      const u = evUrl(v);
+      return u ? `${esc(name)} · ${u}` : esc(name);
+    }
+    const s = byId[p.src];
     return `${esc(s.name)} · ${esc(v.loc)}「${esc(v.quote||'')}」`; }).join('；') + '</span>';
 }
 function edName(p){ const s = byId[p.src]; const e = s.editions.find(x => x.id === p.edn); return e ? e.name.replace(/[〔〕]/g,'') : ''; }
@@ -148,11 +162,14 @@ function disputeCards(list) {
 /* ---------- 文献索引 ---------- */
 function litIndex(records) {
   const m = {};
-  records.forEach(r => (r.ev||[]).forEach(v => { const p = passages[v.p]; if (!p) return; const s = byId[p.src];
-    (m[s.id] = m[s.id] || { s, ps: {} }); (m[s.id].ps[p.id] = (m[s.id].ps[p.id]||0) + 1); }));
+  records.forEach(r => (r.ev||[]).forEach(v => {
+    const p = passages[v.p];
+    if (p) { const s = byId[p.src]; (m[s.id] = m[s.id] || { s, ps: {}, urls: {} }); (m[s.id].ps[p.id] = (m[s.id].ps[p.id]||0) + 1); }
+    else if (v.src && byId[v.src]) { const s = byId[v.src]; (m[s.id] = m[s.id] || { s, ps: {}, urls: {} }); const k = v.url || v.loc || s.id; m[s.id].urls[k] = (m[s.id].urls[k]||0) + 1; }
+  }));
   const arr = Object.values(m).sort((a,b) => a.s.layer.localeCompare(b.s.layer));
   if (!arr.length) return noRec('尚无出处记录。');
-  return table(['层级','作品','引用段落（条数）'], arr.map(x => `<tr data-sys="${esc(x.s.system)}"><td>${layerTag(x.s.layer)}</td><td><a href="#/source/${x.s.id}">${esc(x.s.name)}</a></td><td>${Object.entries(x.ps).map(([p,n]) => `<a href="#/source/${x.s.id}" data-goto="p-${p}">${esc(ploc(passages[p]))}</a> ×${n}`).join('　')}</td></tr>`));
+  return table(['层级','作品','引用段落或网址（条数）'], arr.map(x => `<tr data-sys="${esc(x.s.system)}"><td>${layerTag(x.s.layer)}</td><td><a href="#/source/${x.s.id}">${esc(x.s.name)}</a></td><td>${Object.entries(x.ps).map(([p,n]) => `<a href="#/source/${x.s.id}" data-goto="p-${p}">${esc(ploc(passages[p]))}</a> ×${n}`).join('　')}${Object.entries(x.urls||{}).map(([u,n]) => (u.startsWith('http')?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:esc(u)) + ' ×'+n).join('　')}</td></tr>`));
 }
 /* ---------- 事件与战绩 ---------- */
 function evLevel(e) { const m = /^(战争|战役|战斗|个人交锋|军事行动|个人事件|政治事件|异象事件|社会事件)/.exec(e.f['类型'] || ''); return m ? m[1] : '其他'; }
@@ -179,7 +196,7 @@ function applyEvTypeFilter(box, typ) {
 /* ---------- 页面：首页 ---------- */
 function typeCount(t) { return t === 'person' ? Object.keys(uniMap).filter(u => uniMap[u].some(e => e.type==='person')).length : D.entities.filter(e => e.type === t).length; }
 function coverage() {
-  const cnt = {}; Object.values(REG).forEach(r => (r.ev||[]).forEach(v => { if (r.type === 'source') return; cnt[v.p] = (cnt[v.p]||0) + 1; }));
+  const cnt = {}; Object.values(REG).forEach(r => (r.ev||[]).forEach(v => { if (r.type === 'source' || !v.p) return; cnt[v.p] = (cnt[v.p]||0) + 1; }));
   return D.passages.map(p => ({ p, n: cnt[p.id] || 0 }));
 }
 function viewHome() {
@@ -203,19 +220,19 @@ function viewHome() {
     <div>
       <h2>主要人物</h2>
       <div class="chips">${Object.keys(uniMap).slice(0, 14).map(u => `<a href="#/person/${u}">${esc(uniMap[u][0].name)}</a>`).join('')}<a class="more" href="#/category/person">全部 ${typeCount('person')} 位 →</a></div>
-      <p class="more">查看原文与段落索引：${SOURCES.map(s => `<a href="#/source/${s.id}">${esc(s.name.replace(/^《三国演义》/, ''))} →</a>`).join('　')}</p>
+      <p class="more">查看原文与段落索引：${YANYI_SOURCES.map(s => `<a href="#/source/${s.id}">${esc(s.name.replace(/^《三国演义》/, ''))} →</a>`).join('　')}</p>
     </div>
     <div>
       <h2>来源层级</h2>
       <ul class="layers">${D.layers.map(l => { const n = D.entities.filter(e => e.layer === l.id && e.type !== 'source').length; return `<li><a href="#/layer/${l.id}">${layerTag(l.id)} <b>${esc(l.name)}</b> <span class="cnt">${n ? n + ' 条' : '暂未收录'}</span></a><small>${esc(l.eg)}</small></li>`; }).join('')}</ul>
       <h2 class="h2s">知识体系</h2>
       <div class="syss">${D.systems.map(s => { const n = D.entities.filter(e => e.system === s && e.type !== 'source').length; return `<a href="#/search?sys=${encodeURIComponent(s)}">${sysChip(s)}<small>${n ? n : '尚未整理'}</small></a>`; }).join('')}</div>
-      <p class="small">目前只录入了“演义”体系的一部作品；历史、民间、艺术、游戏、研究各页签显示“尚未整理”，不代表没有。</p>
+      <p class="small">目前以《三国演义》的“演义”体系为主，部分地点补充了“研究”体系下的网络百科说明；历史、民间、艺术、游戏各页签仍显示“尚未整理”，不代表没有。</p>
     </div>
   </section>
 
   <section class="blk ro"><h2>原文覆盖<small class="h2n">${D.meta.paragraphs} 段</small></h2>
-    ${SOURCES.map(s => { const cs = cov.filter(c => c.p.src === s.id); return cs.length ? `${SOURCES.length > 1 ? `<h3 class="covh">${esc(s.name)}</h3>` : ''}<div class="covgrid">${cs.map(c => `<a href="#/source/${s.id}?goto=p-${c.p.id}" style="--a:${(0.12 + 0.88 * c.n / maxn).toFixed(2)}" title="${esc(ploc(c.p))} ${esc(c.p.topic)} · 由此段整理出 ${c.n} 条内容"><b>¶${c.p.n}</b><small>${c.n}</small></a>`).join('')}</div>` : ''; }).join('')}
+    ${YANYI_SOURCES.map(s => { const cs = cov.filter(c => c.p.src === s.id); return cs.length ? `${YANYI_SOURCES.length > 1 ? `<h3 class="covh">${esc(s.name)}</h3>` : ''}<div class="covgrid">${cs.map(c => `<a href="#/source/${s.id}?goto=p-${c.p.id}" style="--a:${(0.12 + 0.88 * c.n / maxn).toFixed(2)}" title="${esc(ploc(c.p))} ${esc(c.p.topic)} · 由此段整理出 ${c.n} 条内容"><b>¶${c.p.n}</b><small>${c.n}</small></a>`).join('')}</div>` : ''; }).join('')}
     <p class="small">每格是一段原文，数字越大、颜色越深，由这一段整理出的内容越多（仅研究模式显示）。</p>
   </section>
 
@@ -426,7 +443,7 @@ function viewSource(e) {
      <p class="lp"><span class="srcline">${layerTag(e.layer)} <b>${esc(li.name)}</b> · 通常属于「${esc(li.sys)}」体系</span><br>
      <small>来源层级说明：${esc(li.eg)}。层级越靠前越接近当时的记录，但“靠前”≠“一定对”，可信度另行评价。</small></p>
      ${toc([['ed','版本'],['text','原文'],['cp','版权与使用边界']])}</div>
-     <aside class="infobox"><div class="ib-t">${esc(e.name)}</div><div class="ib-sub">作品 / 文献</div><table class="ib">${infoRow('层级',layerTag(e.layer)+' '+esc(li.name))}${Object.entries(e.f).filter(([k,v])=>k!=='版权' && !isEmptyVal(v)).map(([k,v])=>infoRow(k,rich(v))).join('')}</table>
+     <aside class="infobox"><div class="ib-t">${esc(e.name)}</div><div class="ib-sub">作品 / 文献</div><table class="ib">${infoRow('层级',layerTag(e.layer)+' '+esc(li.name))}${Object.entries(e.f).filter(([k,v])=>k!=='版权' && !isEmptyVal(v)).map(([k,v])=>infoRow(k, (k==='网址' && String(v).startsWith('http')) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : rich(v))).join('')}</table>
      <p class="ib-n">下方原文即本站引文的出处。</p></aside>
      <div class="rest">
      ${section('ed','版本', table(['版本','说明'], e.editions.map(x => `<tr><td>${rich(x.name)}</td><td>${rich(x.info)}</td></tr>`)))}
@@ -728,7 +745,7 @@ function viewAbout() {
   <h2>1. 每句话后面的徽章</h2>
   <p>句子后面的 ${layerTag('L3')} 表示它的来源层级，点开看出处（作品、版本、段落、原文引文）。多个来源会并排显示多个层级。<span class="sgm">≈</span> 表示与另一条出自同一来源。没有出处的条目显示 <span class="lt L0">无出处</span>。</p>
   <h2>2. 来源层级</h2><ul class="layers wide">${D.layers.map(l => `<li>${layerTag(l.id)} <b>${esc(l.name)}</b><small>${esc(l.eg)}</small></li>`).join('')}</ul>
-  <h2>3. 知识体系</h2><p>${D.systems.map(sysChip).join(' ')}　体系决定“这一条属于哪套知识”。目前只录入了“演义”体系；切到其他体系时会写“尚未整理”，<b>这不代表历史或作品里没有</b>。</p>
+  <h2>3. 知识体系</h2><p>${D.systems.map(sysChip).join(' ')}　体系决定“这一条属于哪套知识”。目前以“演义”体系为主，部分地点补充了“研究”体系下的网络百科说明；切到尚未整理的体系时会写“尚未整理”，<b>这不代表历史或作品里没有</b>。</p>
   <h2>4. 状态</h2><p>${D.statuses['知识'].map(stChip).join(' ')}　“已知”仅表示<b>原文里明确这样写</b>，不代表史实；指代需要推断的写“推定”。</p>
   <h2>5. 普通阅读 / 研究模式</h2><p>研究模式在每句话后直接展开出处与引文，并显示原文覆盖、文献索引等核对用内容；普通模式只留徽章。</p>
   <h2>6. 异写与指代提示</h2><p>原文中出现的同名异写与指代不明处（如“朱隽 / 朱儁”“封谞 / 封胥”“段圭 / 段珪”“何曲 / 何苗”“丁原 / 丁建阳”“相国 / 丞相”“丈八点钢矛 / 丈八蛇矛”）放在“争议 / 异写”里，仅是同一部作品内的提示。</p>
@@ -746,7 +763,16 @@ function openDrawer(id) {
    <p>${r.sys||r.system?sysChip(r.sys||r.system):''} ${r.st?stChip(r.st):''}</p>
    ${r.sg ? `<div class="callout">与另一条出自同一来源：<b>${esc(r.sg.split(' · ').pop())}</b><br><small>${esc((sgs[r.sg.split(' · ').pop()]||{}).desc||'')}</small></div>` : ''}
    <h4>出处（${evs.length}）</h4>
-   ${evs.length ? evs.map(v => { const p = passages[v.p], s = byId[p.src], li = layerInfo[s.layer];
+   ${evs.length ? evs.map(v => { const p = passages[v.p];
+     if (!p) {
+       const s = v.src && byId[v.src]; const layer = (s && s.layer) || v.layer || 'L5'; const li = layerInfo[layer];
+       return `<div class="evc"><div class="evc-h">${layerTag(layer)} <b>${esc(li.name)}</b></div>
+         <dl><dt>作品</dt><dd>${s ? `<a href="#/source/${s.id}">${esc(s.name)}</a>` : esc(v.loc||'网络百科')}</dd>
+         <dt>网址</dt><dd>${evUrl(v) || '—'}</dd>
+         <dt>支持性质</dt><dd>${esc(v.support || '网络百科')}</dd>
+         ${v.quote ? `<dt>引文</dt><dd class="quote">「${esc(v.quote)}」</dd>` : ''}</dl></div>`;
+     }
+     const s = byId[p.src], li = layerInfo[s.layer];
      return `<div class="evc"><div class="evc-h">${layerTag(s.layer)} <b>${esc(li.name)}</b></div>
        <dl><dt>作品</dt><dd><a href="#/source/${s.id}">${esc(s.name)}</a></dd>
        <dt>版本</dt><dd>${rich(s.editions.find(e=>e.id===p.edn).name)}</dd>

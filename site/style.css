@@ -92,10 +92,10 @@ body.research .cite{display:block}
 .lead .lp[data-sys]{padding-left:2px}
 .toc{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 18px 8px 14px;margin:8px 0 6px;font:14px var(--sans)}
 .toc b{display:block;margin-bottom:2px}.toc ol{margin:0;padding-left:20px;columns:2;column-gap:28px}.toc li{padding:1px 0}
-.infobox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:0 0 8px;font:14px/1.6 var(--sans);box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.infobox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:0 0 8px;font:14px/1.6 var(--sans);box-shadow:0 1px 0 rgba(0,0,0,.03);min-width:0;max-width:100%}
 .ib-t{background:var(--accent);color:#fff;font:700 18px var(--head-font);text-align:center;padding:8px;border-radius:5px 5px 0 0;letter-spacing:.1em}
 .ib-sub{text-align:center;font-size:12px;color:var(--ink2);padding:4px;border-bottom:1px solid var(--line)}
-.ib{width:100%;border-collapse:collapse}.ib th{width:84px;text-align:left;vertical-align:top;padding:6px 8px 6px 12px;color:var(--ink2);font-weight:600;font-size:13px}.ib td{padding:6px 12px 6px 4px;vertical-align:top;border-top:1px solid var(--panel2)}
+.ib{width:100%;border-collapse:collapse;table-layout:fixed}.ib th{width:84px;text-align:left;vertical-align:top;padding:6px 8px 6px 12px;color:var(--ink2);font-weight:600;font-size:13px}.ib td{padding:6px 12px 6px 4px;vertical-align:top;border-top:1px solid var(--panel2);overflow-wrap:anywhere;word-break:break-all}
 .ib th{border-top:1px solid var(--panel2)}
 .ib-n{font-size:12px;color:var(--ink2);margin:6px 12px 0;line-height:1.5}
 .irow{margin-bottom:4px}
@@ -114,7 +114,7 @@ h3{font-size:16px;margin:14px 0 6px}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tbl{width:100%;border-collapse:collapse;font:14px/1.6 var(--sans);background:var(--panel)}
 .tbl th{background:var(--panel2);text-align:left;font-weight:600;color:var(--ink2);white-space:nowrap}
-.tbl th,.tbl td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+.tbl th,.tbl td{padding:7px 10px;border:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
 .tbl tr.revrow td{background:rgba(199,162,74,.07)}
 .tbl.list td.keyc{color:var(--ink2);font-size:13px;max-width:260px}
 .summ{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:8px 12px;margin-bottom:10px;font:14px var(--sans)}
