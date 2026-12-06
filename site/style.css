@@ -240,3 +240,11 @@ html[data-theme="classic"] .clog{border:3px double var(--gold)}
   .clog{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:86vh;height:86vh;border-radius:14px 14px 0 0}
   .clog-h{border-radius:14px 14px 0 0}
 }
+
+/* v0.4：研究模式专属内容、无信息框词条、人物基本资料 */
+body:not(.research) .ro{display:none!important}
+.entry.noinfo{grid-template-columns:minmax(0,1fr);grid-template-areas:"lead" "rest"}
+.basic{list-style:none;margin:0;padding:0}
+.basic li{padding:6px 0;border-bottom:1px dashed var(--line);line-height:1.8}
+.basic li:last-child{border-bottom:0}
+.basic li b{font-weight:600;color:var(--ink2);margin-right:2px}
