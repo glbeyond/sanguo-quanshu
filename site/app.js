@@ -90,18 +90,25 @@ function infoRow(k, v) { return `<tr><th>${esc(k)}</th><td>${v}</td></tr>`; }
 function crumbs(list) { return `<nav class="crumbs" aria-label="面包屑">${list.map(c => c[1] ? `<a href="${c[1]}">${esc(c[0])}</a>` : `<span>${esc(c[0])}</span>`).join(' › ')}</nav>`; }
 function page(html, title) { $('#app').innerHTML = html; document.title = (title ? title + ' · ' : '') + '三国全书'; applyFilter(); markIntroOverflow(); }
 function markIntroOverflow() {
-  $$('.intro-clamp').forEach(el => {
-    const btn = el.parentElement.querySelector('[data-more]');
-    if (!btn) return;
-    const wasOpen = el.classList.contains('open');
-    el.classList.add('open');
-    const full = el.scrollHeight;
-    el.classList.remove('open');
-    const clamped = el.clientHeight;
-    if (wasOpen) el.classList.add('open');
-    const overflow = full - clamped > 2;
+  $$('.intro-box').forEach(box => {
+    const el = $('.intro-clamp', box), btn = $('[data-more]', box);
+    if (!el || !btn) return;
+    const wasOpen = box.classList.contains('open');
+    const lh = parseFloat(getComputedStyle(el).lineHeight) || 20;
+    const probe = el.cloneNode(true);
+    probe.classList.remove('open');
+    probe.style.cssText = 'display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible;height:auto;position:absolute;left:0;top:0;visibility:hidden;width:' + el.getBoundingClientRect().width + 'px;font:inherit;line-height:inherit;';
+    box.appendChild(probe);
+    const full = probe.scrollHeight;
+    probe.remove();
+    const overflow = full - lh * 2 > 1;
     btn.hidden = !overflow;
-    if (!overflow) { el.classList.remove('open'); btn.textContent = '展开'; btn.setAttribute('aria-expanded','false'); }
+    box.classList.toggle('has-more', overflow);
+    if (!overflow) {
+      box.classList.remove('open'); el.classList.remove('open');
+      const tr = box.closest('tr'); if (tr) tr.classList.remove('is-open');
+      btn.textContent = '展开'; btn.setAttribute('aria-expanded','false');
+    }
   });
 }
 function table(head, rows, cls) {
@@ -483,6 +490,7 @@ function listItems(type) {
     return { id:e.id, type, name:e.name, systems:[e.system], layers:[e.layer], kind:isEmptyVal(kind) ? '' : plain(kind), intro:plain(type === 'dispute' ? e.f['问题描述'] : (lead ? lead.o.t : '')), alias:e.aliases.join('、'), href:href(e.id), es:[e], stub:e.stub }; });
 }
 const cut = (t, n) => t.length > n ? t.slice(0, n) + '…' : t;
+const clipCell = (t, cls) => `<td class="${esc(cls||'')}"${t?` title="${esc(t)}"`:''}><div class="clamp2">${esc(t||'')}</div></td>`;
 function viewCategory(type, q) {
   const t = types[type]; if (!t) return view404();
   let items = listItems(type); const fs = q.sys || '', fl = q.layer || '', kw = q.kw || '';
@@ -492,7 +500,7 @@ function viewCategory(type, q) {
   const nameCell = i => `<td><a class="${i.stub?'red':''}" href="${i.href}"><b>${esc(i.name)}</b></a></td>`;
   const sysCell = i => `<td>${i.systems.map(sysChip).join(' ')}</td>`;
   const tbl = type === 'person'
-    ? table(['姓名','体系','别名','字','简介','归属'], items.map(i => `<tr class="plist">${nameCell(i)}${sysCell(i)}<td>${esc(i.alias)}</td><td>${esc(i.zi)}</td><td class="keyc intro">${i.intro?`<div class="intro-clamp">${esc(i.intro)}</div><button type="button" class="morebtn" hidden data-more>展开</button>`:''}</td><td>${esc(i.affil)}</td></tr>`), 'list plist')
+    ? table(['姓名','体系','别名','字','简介','归属'], items.map(i => `<tr class="plist">${nameCell(i)}${sysCell(i)}${clipCell(i.alias)}${clipCell(i.zi)}<td class="keyc intro">${i.intro?`<div class="intro-box"><div class="intro-clamp">${esc(i.intro)}</div><button type="button" class="morebtn" hidden data-more aria-expanded="false">展开</button></div>`:''}</td>${clipCell(i.affil)}</tr>`), 'list plist')
     : table(['名称','体系','类型','简介'], items.map(i => `<tr>${nameCell(i)}${sysCell(i)}<td>${esc(cut(i.kind, 24))}</td><td class="keyc">${esc(cut(i.intro, 60))}</td></tr>`), 'list');
   const html = `${crumbs([['首页','#/'],['分类','#/categories'],[t.name]])}
   <div class="title"><h1>${esc(t.name)}</h1></div><p class="small lead-s">${esc(t.desc)}　共 ${total} 条，当前显示 ${items.length} 条。</p>
@@ -609,7 +617,9 @@ function goTo(id) { const el = document.getElementById(id); if (el) { el.scrollI
 /* ---------- 事件绑定 ---------- */
 document.addEventListener('click', ev => {
   const more = ev.target.closest('[data-more]');
-  if (more) { ev.preventDefault(); const clamp = more.parentElement.querySelector('.intro-clamp'); const open = clamp.classList.toggle('open'); more.textContent = open ? '收起' : '展开'; more.setAttribute('aria-expanded', open ? 'true' : 'false'); return; }
+  if (more) { ev.preventDefault(); const box = more.closest('.intro-box'); const clamp = $('.intro-clamp', box); const tr = more.closest('tr');
+    const open = box.classList.toggle('open'); clamp.classList.toggle('open', open); if (tr) tr.classList.toggle('is-open', open);
+    more.textContent = open ? '收起' : '展开'; more.setAttribute('aria-expanded', open ? 'true' : 'false'); return; }
   const evf = ev.target.closest('[data-evf]');
   if (evf) { ev.preventDefault(); const box = evf.closest('.sec') || evf.closest('.rest') || $('#app'); applyEvTypeFilter(box, evf.dataset.evf); return; }
   const t = ev.target.closest('[data-ev],[data-sysf],[data-goto]'); if (!t) return;
