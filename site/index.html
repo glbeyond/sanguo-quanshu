@@ -39,16 +39,22 @@
 <main id="app" tabindex="-1">加载中…</main>
 
 <div class="overlay" id="overlay" hidden></div>
+<div class="overlay" id="clogOverlay" hidden></div>
+<section class="clog" id="clog" role="dialog" aria-modal="true" aria-labelledby="clogTitle" tabindex="-1" hidden>
+  <div class="clog-h"><b id="clogTitle">版本更新历史</b><button id="clogClose" class="tbtn" type="button" aria-label="关闭">✕</button></div>
+  <div class="clog-b" id="clogBody"></div>
+</section>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="出处详情" hidden>
   <div class="drawer-h"><b>出处详情</b><button id="drawerClose" class="tbtn" type="button" aria-label="关闭">✕</button></div>
   <div class="drawer-b" id="drawerBody"></div>
 </aside>
 
 <footer class="foot">
-  <div>三国全书 · 展示层原型 v0.2　数据：<a href="data/sample.json">data/sample.json</a>（《三国演义》第一回）　<a href="#/about">阅读指南</a></div>
+  <div>三国全书 · 展示层原型 v0.3 <button type="button" class="vlink" id="clogBtn" aria-haspopup="dialog" title="查看版本更新历史">更新历史</button>　数据：<a href="data/sample.json">data/sample.json</a>（《三国演义》第一回）　<a href="#/about">阅读指南</a></div>
   <div>纯静态 · 无外部依赖 · 数据格式与《通用资料录入模板》一致</div>
 </footer>
 <script src="data/sample.js"></script>
+<script src="data/changelog.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

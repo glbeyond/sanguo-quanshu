@@ -630,3 +630,34 @@ setTheme(store.get('sg.theme') || 'modern');
 route();
 window.__SG = { D, REG, byId, uniMap };  // 便于控制台调试
 })();
+
+/* ===== 版本更新历史 ===== */
+(function () {
+  'use strict';
+  const $ = (q, r) => (r || document).querySelector(q);
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const CL = window.SANGUO_CHANGELOG, btn = $('#clogBtn'), box = $('#clog'), ov = $('#clogOverlay');
+  if (!CL || !btn || !box) return;
+  const tz = CL.tz || 'Europe/Berlin';
+  const fmt = iso => { try { return new Intl.DateTimeFormat('zh-CN', { timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false }).format(new Date(iso)).replace(/\//g,'-'); } catch (e) { return iso; } };
+  const shaLinks = a => a.map(x => `<a href="${CL.repo}/commit/${esc(x)}" target="_blank" rel="noopener"><code>${esc(x)}</code></a>`).join(' + ');
+  let opener = null;
+  function render() {
+    $('#clogBody').innerHTML = `<p class="cl-tip">时间为 ${esc(tz)} 时间（柏林时间）；每项列出提交编号（点击到 GitHub）、提交说明和改动内容。</p>` +
+      CL.versions.map(v => `<article class="cl-v"><div class="cl-vh"><span class="cl-ver">${esc(v.ver)}</span><span class="cl-t">${esc(v.title)}</span><span class="cl-time">${esc(fmt(v.time))}</span></div>
+        <ul>${(v.notes||[]).map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+        ${(v.commits||[]).length ? `<ul class="cl-c">${v.commits.map(c => `<li>${shaLinks(c.sha)} ${esc(c.msg)}<span class="tm">${esc(fmt(c.time))}${c.note ? ` · <span class="nt">${esc(c.note)}</span>` : ''}</span></li>`).join('')}</ul>` : ''}
+      </article>`).join('') + `<a class="cl-all" href="${CL.commitsUrl}" target="_blank" rel="noopener">查看全部提交 →</a>`;
+  }
+  function openCl() { render(); opener = document.activeElement; box.hidden = false; ov.hidden = false; document.body.classList.add('lock'); $('#clogBody').scrollTop = 0; $('#clogClose').focus(); }
+  function closeCl() { if (box.hidden) return; box.hidden = true; ov.hidden = true; document.body.classList.remove('lock'); if (opener && opener.focus) opener.focus(); }
+  btn.addEventListener('click', openCl);
+  $('#clogClose').addEventListener('click', closeCl); ov.addEventListener('click', closeCl);
+  document.addEventListener('keydown', ev => {
+    if (box.hidden) return;
+    if (ev.key === 'Escape') { closeCl(); return; }
+    if (ev.key === 'Tab') { const f = [...box.querySelectorAll('a[href],button')]; if (!f.length) return; const first = f[0], last = f[f.length-1];
+      if (ev.shiftKey && (document.activeElement === first || document.activeElement === box)) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); } }
+  });
+})();
