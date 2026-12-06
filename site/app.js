@@ -88,8 +88,22 @@ function toc(secs) {
 }
 function infoRow(k, v) { return `<tr><th>${esc(k)}</th><td>${v}</td></tr>`; }
 function crumbs(list) { return `<nav class="crumbs" aria-label="面包屑">${list.map(c => c[1] ? `<a href="${c[1]}">${esc(c[0])}</a>` : `<span>${esc(c[0])}</span>`).join(' › ')}</nav>`; }
-function demoTag() { return `<span class="demo-tag">${esc(D.meta.dataset.replace(/（.*）/,''))} · 待人工核对</span>`; }
-function page(html, title) { $('#app').innerHTML = html; document.title = (title ? title + ' · ' : '') + '三国全书'; applyFilter(); }
+function page(html, title) { $('#app').innerHTML = html; document.title = (title ? title + ' · ' : '') + '三国全书'; applyFilter(); markIntroOverflow(); }
+function markIntroOverflow() {
+  $$('.intro-clamp').forEach(el => {
+    const btn = el.parentElement.querySelector('[data-more]');
+    if (!btn) return;
+    const wasOpen = el.classList.contains('open');
+    el.classList.add('open');
+    const full = el.scrollHeight;
+    el.classList.remove('open');
+    const clamped = el.clientHeight;
+    if (wasOpen) el.classList.add('open');
+    const overflow = full - clamped > 2;
+    btn.hidden = !overflow;
+    if (!overflow) { el.classList.remove('open'); btn.textContent = '展开'; btn.setAttribute('aria-expanded','false'); }
+  });
+}
 function table(head, rows, cls) {
   return `<div class="tw"><table class="tbl ${cls||''}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
@@ -132,24 +146,23 @@ function litIndex(records) {
 /* ---------- 事件与战绩 ---------- */
 function evLevel(e) { const m = /^(战争|战役|战斗|个人交锋|军事行动|个人事件|政治事件|异象事件|社会事件)/.exec(e.f['类型'] || ''); return m ? m[1] : '其他'; }
 const MIL = ['战争','战役','战斗','个人交锋'];
+function evTypeLabel(ev) { return (ev.f['类型'] || '').replace(/〔[^〕]*〕/g,''); }
 function parTable(rows, by) {
-  return table(by === 'person' ? ['事件','类型','体系','角色','功劳归属','结果','出处'] : ['人物','体系','角色','功劳归属','结果','出处'],
-    rows.map(r => { const ev_ = byId[r.event];
+  const head = by === 'person' ? ['事件','类型','体系','角色','结果','出处'] : ['人物','体系','角色','结果','出处'];
+  const body = rows.map(r => { const ev_ = byId[r.event]; const typ = evTypeLabel(ev_);
       return by === 'person'
-      ? `<tr data-sys="${esc(r.sys)}"><td>${A(r.event)}</td><td>${esc(ev_.f['类型'].replace(/〔[^〕]*〕/g,''))}${MIL.includes(evLevel(ev_))?'':' <small class="nm">非军事，不计战绩</small>'}</td><td>${sysChip(r.sys)}</td><td>${rich(r.role)}</td><td>${rich(r.credit)}</td><td>${rich(r.result)}</td><td>${badge(r)}${cite(r)}</td></tr>`
-      : `<tr data-sys="${esc(r.sys)}"><td>${A(r.who)}</td><td>${sysChip(r.sys)}</td><td>${rich(r.role)}</td><td>${rich(r.credit)}</td><td>${rich(r.result)}</td><td>${badge(r)}${cite(r)}</td></tr>`; }));
+      ? `<tr data-sys="${esc(r.sys)}" data-evtyp="${esc(typ)}"><td>${A(r.event)}</td><td>${esc(typ)}</td><td>${sysChip(r.sys)}</td><td>${rich(r.role)}</td><td>${rich(r.result)}</td><td>${badge(r)}${cite(r)}</td></tr>`
+      : `<tr data-sys="${esc(r.sys)}" data-evtyp="${esc(typ)}"><td>${A(r.who)}</td><td>${sysChip(r.sys)}</td><td>${rich(r.role)}</td><td>${rich(r.result)}</td><td>${badge(r)}${cite(r)}</td></tr>`; });
+  const types = [];
+  rows.forEach(r => { const t = evTypeLabel(byId[r.event]); if (t && !types.includes(t)) types.push(t); });
+  const filt = types.length > 1
+    ? `<div class="evf" role="group" aria-label="按类型筛选">${['全部'].concat(types).map((t,i) => `<button type="button" class="fbtn evf-btn${i===0?' on':''}" data-evf="${esc(t==='全部'?'':t)}">${esc(t)}</button>`).join('')}</div>`
+    : '';
+  return filt + table(head, body);
 }
-function recordSummary(rows) {
-  const mil = rows.filter(r => MIL.includes(evLevel(byId[r.event])));
-  if (!mil.length) return `<div class="summ">本回未收录此人参与的战事。</div>`;
-  const out = [];
-  D.systems.forEach(s => {
-    const rs = mil.filter(r => r.sys === s); if (!rs.length) return;
-    const lv = MIL.map(l => [l, rs.filter(r => evLevel(byId[r.event]) === l).length]).filter(x => x[1]);
-    out.push(`<div class="sbox" data-sys="${s}">${sysChip(s)} <b>${rs.length}</b> 条　${lv.map(x => x[0]+' '+x[1]).join(' · ')}</div>`);
-  });
-  return `<div class="summ">${out.join('')}
-   <p class="note">仅统计本回已收录的战事，<b>不代表此人全部战绩</b>。</p></div>`;
+function applyEvTypeFilter(box, typ) {
+  $$('tbody tr', box).forEach(tr => { tr.hidden = !!(typ && tr.dataset.evtyp !== typ); });
+  $$('.evf-btn', box).forEach(b => b.classList.toggle('on', (b.dataset.evf || '') === (typ || '')));
 }
 
 /* ---------- 页面：首页 ---------- */
@@ -261,7 +274,7 @@ function viewPerson(uni) {
 
   const rest = [
     section('fact','基本资料', basicItems ? `<ul class="basic">${basicItems}</ul>` : noRec('本回未载此人的字号、祖籍、外貌等基本资料。')),
-    section('rec','事件与战绩', recordSummary(parts) + (parts.length ? parTable(parts.slice().sort((a,b)=>storyPos(a)-storyPos(b)),'person') : noRec('本回未载此人参与的事件。'))),
+    section('rec','事件与战绩', parts.length ? parTable(parts.slice().sort((a,b)=>storyPos(a)-storyPos(b)),'person') : noRec('本回未载此人参与的事件。')),
     section('car','个人履历', exp.length ? table(['经历','类别','时期','体系','出处'], exp) : noRec('本回未载此人的履历。'), {note:'按原文先后排列'}),
     section('hld','持有器物', hlds.length ? table(['器物','体系','方式','时间','出处'], hlds.map(r => `<tr data-sys="${esc(r.sys)}"><td>${A(r.obj)}</td><td>${sysChip(r.sys)}</td><td>${rich(r.how)}</td><td>${rich(r.time)}</td><td>${badge(r)}${cite(r)}</td></tr>`)) : noRec('本回未载此人持有的器物。')),
     section('rel','人物关系', (rels.length||rev.length) ? table(['体系','关系','对象','出处'],
@@ -274,7 +287,7 @@ function viewPerson(uni) {
   ].join('');
 
   page(`${crumbs([['首页','#/'],['人物','#/category/person'],[name]])}
-    <div class="title"><h1>${esc(name)}</h1>${demoTag()}</div>
+    <div class="title"><h1>${esc(name)}</h1></div>
     ${sysbar()}
     <article class="entry">${lead}${info}<div class="rest">${rest}</div></article>`, name);
 }
@@ -370,14 +383,14 @@ function viewEntity(type, id) {
   secs.push(['lit','文献索引',1]); body.push(section('lit','文献索引', litIndex(recs), {ro:1}));
   const t = types[type];
   page(`${crumbs([['首页','#/'],[t.name,'#/category/'+type],[e.name]])}
-   <div class="title"><h1>${esc(e.name)}</h1>${demoTag()}${e.st==='有争议'?stChip('有争议'):''}</div>
+   <div class="title"><h1>${esc(e.name)}</h1>${e.st==='有争议'?stChip('有争议'):''}</div>
    ${sysbar()}
    <article class="entry"><div class="lead">${stmtParagraphs(e) || '<p class="none">文中对此未作单独记载。</p>'}${toc(secs)}</div>${infoboxGeneric(e)}<div class="rest">${body.join('')}</div></article>`, e.name);
 }
 function viewStub(e) {
   const refs = D.statements.filter(s => s.o.ref === e.id || (s.o.t||'').includes('[['+e.id+'|'));
   page(`${crumbs([['首页','#/'],[types[e.type].name,'#/category/'+e.type],[e.name]])}
-   <div class="title"><h1>${esc(e.name)}</h1>${demoTag()}<span class="stc" data-s="尚未整理">待建设词条</span></div>
+   <div class="title"><h1>${esc(e.name)}</h1><span class="stc" data-s="尚未整理">待建设词条</span></div>
    <div class="stub"><p><b>这个词条暂未收录。</b>别的页面提到了它，但本站还没有整理相关内容。</p>
    <p>体系 ${sysChip(e.system)}　层级 <span class="lt L0">未定</span>　类型：${rich(e.f['类型']||'')}</p>
    <p class="note">暂未收录不代表历史或作品里没有。</p>
@@ -397,7 +410,7 @@ function viewSource(e) {
       <details class="para-u ro"><summary>被引用 ${us.length} 次${Object.keys(byT).length ? '（' + Object.entries(byT).map(x => x.join(' ')).join('，') + '）' : ''}</summary>
         <ul>${us.map(r => `<li data-sys="${esc(r.sys||r.system||'')}">${recLabel(r)} ${r.st?stChip(r.st):''}</li>`).join('') || '<li class="none">暂无</li>'}</ul></details></div>`; }).join('');
   const html = `${crumbs([['首页','#/'],['来源 / 文献','#/category/source'],[e.name]])}
-   <div class="title"><h1>${esc(e.name)}</h1>${demoTag()}${layerTag(e.layer)}</div>
+   <div class="title"><h1>${esc(e.name)}</h1>${layerTag(e.layer)}</div>
    <article class="entry"><div class="lead">
      <p class="lp"><span class="srcline">${layerTag(e.layer)} <b>${esc(li.name)}</b> · 通常属于「${esc(li.sys)}」体系</span><br>
      <small>来源层级说明：${esc(li.eg)}。层级越靠前越接近当时的记录，但“靠前”≠“一定对”，可信度另行评价。</small></p>
@@ -428,7 +441,7 @@ function viewDispute(e) {
   const cs = (e.cmp||[]).map(i => cmps[i]);
   const rel = new Set(); cs.forEach(c => c.targets.forEach(t => rel.add(t)));
   const html = `${crumbs([['首页','#/'],['争议','#/category/dispute'],[e.name]])}
-  <div class="title"><h1>${esc(e.name)}</h1>${demoTag()}</div>
+  <div class="title"><h1>${esc(e.name)}</h1></div>
   <article class="entry noinfo"><div class="lead">
     <p class="lp"><b>问题：</b>${rich(e.f['问题描述'])}</p>
     <p class="lp"><b>类型：</b>${rich(e.f['类型'])}　<b>说明：</b>${esc(e.f['状态'])}　<b>当前处理：</b>${rich(e.f['当前处理'])}</p>
@@ -446,7 +459,7 @@ function viewDispute(e) {
 }
 function viewCompare(id) {
   const c = cmps[id]; if (!c) return view404();
-  page(`${crumbs([['首页','#/'],['来源对照']])}<div class="title"><h1>来源对照组</h1>${demoTag()}</div><div class="rest">${compareBlock(c, true)}
+  page(`${crumbs([['首页','#/'],['来源对照']])}<div class="title"><h1>来源对照组</h1></div><div class="rest">${compareBlock(c, true)}
    <div class="ro"><h3>差异标记词</h3><p class="small">${D.diffs.map(d => `<span class="diff" title="${esc(d.d)}">${esc(d.id)}</span>`).join(' ')}</p></div></div>`, '来源对照');
 }
 
@@ -479,10 +492,10 @@ function viewCategory(type, q) {
   const nameCell = i => `<td><a class="${i.stub?'red':''}" href="${i.href}"><b>${esc(i.name)}</b></a></td>`;
   const sysCell = i => `<td>${i.systems.map(sysChip).join(' ')}</td>`;
   const tbl = type === 'person'
-    ? table(['名称','体系','别名','字','简介','归属'], items.map(i => `<tr>${nameCell(i)}${sysCell(i)}<td>${esc(i.alias)}</td><td>${esc(i.zi)}</td><td class="keyc">${esc(cut(i.intro, 48))}</td><td>${esc(i.affil)}</td></tr>`), 'list')
+    ? table(['姓名','体系','别名','字','简介','归属'], items.map(i => `<tr class="plist">${nameCell(i)}${sysCell(i)}<td>${esc(i.alias)}</td><td>${esc(i.zi)}</td><td class="keyc intro">${i.intro?`<div class="intro-clamp">${esc(i.intro)}</div><button type="button" class="morebtn" hidden data-more>展开</button>`:''}</td><td>${esc(i.affil)}</td></tr>`), 'list plist')
     : table(['名称','体系','类型','简介'], items.map(i => `<tr>${nameCell(i)}${sysCell(i)}<td>${esc(cut(i.kind, 24))}</td><td class="keyc">${esc(cut(i.intro, 60))}</td></tr>`), 'list');
   const html = `${crumbs([['首页','#/'],['分类','#/categories'],[t.name]])}
-  <div class="title"><h1>${esc(t.name)}</h1>${demoTag()}</div><p class="small lead-s">${esc(t.desc)}　共 ${total} 条，当前显示 ${items.length} 条。</p>
+  <div class="title"><h1>${esc(t.name)}</h1></div><p class="small lead-s">${esc(t.desc)}　共 ${total} 条，当前显示 ${items.length} 条。</p>
   <div class="filters"><div><span class="sb-l">体系</span>${mk('sys','','全部',fs)}${D.systems.map(s => mk('sys',s,s,fs)).join('')}</div>
    <div><span class="sb-l">层级</span>${mk('layer','','全部',fl)}${D.layers.map(l => mk('layer',l.id,l.id,fl)).join('')}</div></div>
   ${items.length ? tbl : noRec('没有符合条件的条目（也可能是还没整理）。')}`;
@@ -568,6 +581,7 @@ function applyFilter() {
     if (state.sys !== 'all' && items.length && !vis) { note.hidden = false; note.textContent = `「${state.sys}」体系下，这一部分尚未整理。这不代表历史或作品里没有。`; }
     else note.hidden = true;
   });
+  markIntroOverflow();
 }
 
 /* ---------- 路由 ---------- */
@@ -594,6 +608,10 @@ function goTo(id) { const el = document.getElementById(id); if (el) { el.scrollI
 
 /* ---------- 事件绑定 ---------- */
 document.addEventListener('click', ev => {
+  const more = ev.target.closest('[data-more]');
+  if (more) { ev.preventDefault(); const clamp = more.parentElement.querySelector('.intro-clamp'); const open = clamp.classList.toggle('open'); more.textContent = open ? '收起' : '展开'; more.setAttribute('aria-expanded', open ? 'true' : 'false'); return; }
+  const evf = ev.target.closest('[data-evf]');
+  if (evf) { ev.preventDefault(); const box = evf.closest('.sec') || evf.closest('.rest') || $('#app'); applyEvTypeFilter(box, evf.dataset.evf); return; }
   const t = ev.target.closest('[data-ev],[data-sysf],[data-goto]'); if (!t) return;
   if (t.dataset.ev) { ev.preventDefault(); openDrawer(t.dataset.ev); }
   else if (t.dataset.sysf) { state.sys = t.dataset.sysf; store.set('sg.sys', state.sys); $$('.sbtn').forEach(b => b.classList.toggle('on', b.dataset.sysf === state.sys)); applyFilter(); }
@@ -619,7 +637,7 @@ document.addEventListener('click', ev => { if (!ev.target.closest('#hsearch')) $
 $('#suggest').addEventListener('click', () => { $('#suggest').hidden = true; $('#q').value = ''; });
 window.addEventListener('hashchange', route);
 function setHH(){ document.documentElement.style.setProperty('--hh', $('.top').offsetHeight + 'px'); }
-window.addEventListener('resize', setHH); setHH();
+window.addEventListener('resize', () => { setHH(); markIntroOverflow(); }); setHH();
 setTheme(store.get('sg.theme') || 'modern');
 route();
 window.__SG = { D, REG, byId, uniMap };  // 便于控制台调试
