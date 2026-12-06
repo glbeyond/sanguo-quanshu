@@ -468,11 +468,13 @@ function recLabel(r) {
 function viewDispute(e) {
   const cs = (e.cmp||[]).map(i => cmps[i]);
   const rel = new Set(); cs.forEach(c => c.targets.forEach(t => rel.add(t)));
+  const notes = D.statements.filter(s => s.s === e.id);
   const html = `${crumbs([['首页','#/'],['争议','#/category/dispute'],[e.name]])}
   <div class="title"><h1>${esc(e.name)}</h1></div>
   <article class="entry noinfo"><div class="lead">
     <p class="lp"><b>问题：</b>${rich(e.f['问题描述'])}</p>
     <p class="lp"><b>类型：</b>${rich(e.f['类型'])}　<b>说明：</b>${esc(e.f['状态'])}　<b>当前处理：</b>${rich(e.f['当前处理'])}</p>
+    ${stmtParagraphs(e)}
     <div class="callout"><b>阅读提示</b>：争议页不替你下结论。各说法并列，各带层级与出处；“同源”的说法不算独立证据；“已查范围内未见”不等于“没有”。</div>
     ${toc([['cl','各方说法'],['cmp','来源对照'],['rel','相关条目'],['lit','文献索引',1]])}</div>
   <div class="rest">
@@ -481,7 +483,7 @@ function viewDispute(e) {
       <p>${rich(c.text)} ${badge(c)}${cite(c)}</p><dl><dt>同源</dt><dd>${rich(c.sg)}</dd></dl>${c.note?`<p class="note">${rich(c.note)}</p>`:''}</div>`; }).join('')}</div>`)}
    ${section('cmp','来源对照', cs.map(c => compareBlock(c, true)).join('') || noRec('未关联对照组。'))}
    ${section('rel','相关条目', '<ul class="plain">' + Array.from(rel).map(t => `<li>${A(t)}</li>`).join('') + '</ul>')}
-   ${section('lit','文献索引', litIndex(e.claims), {ro:1})}
+   ${section('lit','文献索引', litIndex([e].concat(notes)), {ro:1})}
   </div></article>`;
   page(html, e.name);
 }
