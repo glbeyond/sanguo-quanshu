@@ -205,6 +205,7 @@ html[data-theme="classic"] .callout{background:#efe0b3}
 .covgrid a{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:5px;border:1px solid var(--line);background:rgba(179,52,42,var(--a,.1));color:var(--ink);font:12px/1.3 var(--sans)}
 .covgrid a b{font-size:13px}.covgrid a:hover{text-decoration:none;border-color:var(--accent)}
 .covgrid a small{font-size:11px;color:var(--ink2)}
+.covh{font:600 14px/1.4 var(--sans);margin:14px 0 6px;color:var(--ink2)}.covh:first-of-type{margin-top:4px}
 .para{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:8px 12px;margin:0 0 10px;scroll-margin-top:calc(var(--hh,70px) + 20px)}
 .para-h{font:13px var(--sans);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
 .para-t{white-space:pre-line;line-height:1.9;font-size:16px}

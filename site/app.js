@@ -13,6 +13,9 @@ let store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return n
 /* ---------- 索引 ---------- */
 const byId = {}; D.entities.forEach(e => byId[e.id] = e);
 const passages = {}; D.passages.forEach(p => passages[p.id] = p);
+const ploc = p => (p.cn || '第一回') + ' ¶' + p.n;           // 段落位置：回目 + 段号
+const pbase = p => ((p.ch || 1) * 100 + p.n) * 100000;      // 跨回目的原文先后
+const SOURCES = D.entities.filter(e => e.type === 'source');
 const cmps = {}; D.comparisons.forEach(c => cmps[c.id] = c);
 const sgs = {}; D.sgroups.forEach(g => sgs[g.id] = g);
 const types = {}; D.types.forEach(t => types[t.id] = t);
@@ -21,8 +24,8 @@ const uniMap = {}; D.entities.forEach(e => { if (e.uni) (uniMap[e.uni] = uniMap[
 const REG = {};  // 所有可点开出处的记录
 [['statements'],['participations'],['careers'],['holdings'],['quantities']].forEach(([k]) => (D[k]||[]).forEach(r => REG[r.id] = r));
 D.entities.forEach(e => REG[e.id] = e);
-D.comparisons.forEach(c => c.cols.forEach((col,i) => { col.id = c.id+'#'+i; col.ev = [{p:col.p, loc:'第一回 ¶'+passages[col.p].n, quote:col.text, support:'直接记载'}]; col.st = col.status; REG[col.id] = col; }));
-D.entities.filter(e => e.claims).forEach(d => d.claims.forEach((c,i) => { c.id = d.id+'#'+i; c.ev=[{p:c.p,loc:'第一回 ¶'+passages[c.p].n,quote:c.text,support:'直接记载'}]; c.st='待核对'; REG[c.id]=c; }));
+D.comparisons.forEach(c => c.cols.forEach((col,i) => { col.id = c.id+'#'+i; col.ev = [{p:col.p, loc:ploc(passages[col.p]), quote:col.text, support:'直接记载'}]; col.st = col.status; REG[col.id] = col; }));
+D.entities.filter(e => e.claims).forEach(d => d.claims.forEach((c,i) => { c.id = d.id+'#'+i; c.ev=[{p:c.p,loc:ploc(passages[c.p]),quote:c.text,support:'直接记载'}]; c.st='待核对'; REG[c.id]=c; }));
 const REL_REVERSE = {}; (D.relTypes || []).forEach(r => REL_REVERSE[r.rel] = r.rev);
 const STATUS_TIP = { '已知':'文本中明确记载（不等于史实）', '推定':'由来源推断', '有争议':'来源之间冲突', '史料不详':'已查范围内无可靠记载', '尚未整理':'尚未核对', '待核对':'尚未核对' };
 
@@ -34,7 +37,7 @@ function rich(s) {  // 转义 + [[id|文字]] 内链 + 〔占位〕高亮
 const EMPTY_PH = /^〔(文中未载|不填[^〕]*|文中未明写|未考[^〕]*|待考|未对校|未录入)〕$/;
 function isEmptyVal(v){ v = String(v == null ? '' : v).trim(); return !v || EMPTY_PH.test(v) || v === '待定'; }
 const plain = t => String(t||'').replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g,'$1').replace(/[〔〕]/g,'');
-function storyPos(r) { let best = 1e9; (r.ev||[]).forEach(v => { const p = passages[v.p]; if (!p) return; const i = Math.max(0, p.text.indexOf(v.quote||'')); best = Math.min(best, p.n * 100000 + i); }); return best; }
+function storyPos(r) { let best = 1e9; (r.ev||[]).forEach(v => { const p = passages[v.p]; if (!p) return; const i = Math.max(0, p.text.indexOf(v.quote||'')); best = Math.min(best, pbase(p) + i); }); return best; }
 function isStub(id){ const e = byId[id]; return !!(e && e.stub); }
 function href(id) {
   if (/^UNI-/.test(id)) return '#/person/' + id;
@@ -149,7 +152,7 @@ function litIndex(records) {
     (m[s.id] = m[s.id] || { s, ps: {} }); (m[s.id].ps[p.id] = (m[s.id].ps[p.id]||0) + 1); }));
   const arr = Object.values(m).sort((a,b) => a.s.layer.localeCompare(b.s.layer));
   if (!arr.length) return noRec('尚无出处记录。');
-  return table(['层级','作品','引用段落（条数）'], arr.map(x => `<tr data-sys="${esc(x.s.system)}"><td>${layerTag(x.s.layer)}</td><td><a href="#/source/${x.s.id}">${esc(x.s.name)}</a></td><td>${Object.entries(x.ps).map(([p,n]) => `<a href="#/source/${x.s.id}" data-goto="p-${p}">第一回 ¶${passages[p].n}</a> ×${n}`).join('　')}</td></tr>`));
+  return table(['层级','作品','引用段落（条数）'], arr.map(x => `<tr data-sys="${esc(x.s.system)}"><td>${layerTag(x.s.layer)}</td><td><a href="#/source/${x.s.id}">${esc(x.s.name)}</a></td><td>${Object.entries(x.ps).map(([p,n]) => `<a href="#/source/${x.s.id}" data-goto="p-${p}">${esc(ploc(passages[p]))}</a> ×${n}`).join('　')}</td></tr>`));
 }
 /* ---------- 事件与战绩 ---------- */
 function evLevel(e) { const m = /^(战争|战役|战斗|个人交锋|军事行动|个人事件|政治事件|异象事件|社会事件)/.exec(e.f['类型'] || ''); return m ? m[1] : '其他'; }
@@ -181,26 +184,26 @@ function coverage() {
 }
 function viewHome() {
   const open = D.entities.filter(e => e.type === 'dispute');
-  const src = D.entities.find(e => e.type === 'source');
   const cov = coverage(); const maxn = Math.max.apply(null, cov.map(c => c.n)) || 1;
+  const chapNote = (D.meta.chapters || []).map(c => `${c.name} ${c.paragraphs} 段`).join('、');
   const html = `
   <section class="hero">
     <h1>每一句话，都看得见出处</h1>
-    <p class="sub">当前数据：${esc(D.meta.dataset)}，待人工核对。每条陈述都带来源层级（L1–L5）和第一回的段落编号与原文引文，点开即见出处。</p>
+    <p class="sub">当前数据：${esc(D.meta.dataset)}，待人工核对。每条陈述都带来源层级（L1–L5）和所在回目的段落编号与原文引文，点开即见出处。</p>
     <form class="bigsearch" id="bigsearch" autocomplete="off"><input id="bq" type="search" placeholder="试试：刘备、玄德、桃园、青龙偃月刀、曹操…" aria-label="搜索全站"><button type="submit">搜索</button></form>
     <div class="quick">快速入口：${D.meta.featured.map(f => A(f[0], f[1])).join(' · ')}</div>
   </section>
 
   <section class="blk"><h2>分类入口<small class="h2n">${esc(D.meta.dataset)}</small></h2>
     <div class="cards">${D.types.map(t => `<a class="card" href="#/category/${t.id}"><b>${esc(t.name)}</b><span class="n">${typeCount(t.id)}</span><small>${esc(t.desc)}</small></a>`).join('')}</div>
-    <p class="small stats">本回收录 ${D.entities.length} 个词条，原文 ${D.meta.paragraphs} 段。</p>
+    <p class="small stats">目前收录 ${D.entities.length} 个词条，原文 ${D.meta.paragraphs} 段${chapNote ? '（' + esc(chapNote) + '）' : ''}。</p>
   </section>
 
   <section class="blk two">
     <div>
       <h2>主要人物</h2>
       <div class="chips">${Object.keys(uniMap).slice(0, 14).map(u => `<a href="#/person/${u}">${esc(uniMap[u][0].name)}</a>`).join('')}<a class="more" href="#/category/person">全部 ${typeCount('person')} 位 →</a></div>
-      <p class="more"><a href="#/source/${src.id}">查看原文与段落索引 →</a></p>
+      <p class="more">查看原文与段落索引：${SOURCES.map(s => `<a href="#/source/${s.id}">${esc(s.name.replace(/^《三国演义》/, ''))} →</a>`).join('　')}</p>
     </div>
     <div>
       <h2>来源层级</h2>
@@ -212,7 +215,7 @@ function viewHome() {
   </section>
 
   <section class="blk ro"><h2>原文覆盖<small class="h2n">${D.meta.paragraphs} 段</small></h2>
-    <div class="covgrid">${cov.map(c => `<a href="#/source/${src.id}?goto=p-${c.p.id}" style="--a:${(0.12 + 0.88 * c.n / maxn).toFixed(2)}" title="¶${c.p.n} ${esc(c.p.topic)} · 由此段整理出 ${c.n} 条内容"><b>¶${c.p.n}</b><small>${c.n}</small></a>`).join('')}</div>
+    ${SOURCES.map(s => { const cs = cov.filter(c => c.p.src === s.id); return cs.length ? `${SOURCES.length > 1 ? `<h3 class="covh">${esc(s.name)}</h3>` : ''}<div class="covgrid">${cs.map(c => `<a href="#/source/${s.id}?goto=p-${c.p.id}" style="--a:${(0.12 + 0.88 * c.n / maxn).toFixed(2)}" title="${esc(ploc(c.p))} ${esc(c.p.topic)} · 由此段整理出 ${c.n} 条内容"><b>¶${c.p.n}</b><small>${c.n}</small></a>`).join('')}</div>` : ''; }).join('')}
     <p class="small">每格是一段原文，数字越大、颜色越深，由这一段整理出的内容越多（仅研究模式显示）。</p>
   </section>
 
@@ -281,13 +284,13 @@ function viewPerson(uni) {
     ${toc(secs)}</div>`;
 
   const rest = [
-    section('fact','基本资料', basicItems ? `<ul class="basic">${basicItems}</ul>` : noRec('本回未载此人的字号、祖籍、外貌等基本资料。')),
-    section('rec','事件与战绩', parts.length ? parTable(parts.slice().sort((a,b)=>storyPos(a)-storyPos(b)),'person') : noRec('本回未载此人参与的事件。')),
-    section('car','个人履历', exp.length ? table(['经历','类别','时期','体系','出处'], exp) : noRec('本回未载此人的履历。'), {note:'按原文先后排列'}),
-    section('hld','持有器物', hlds.length ? table(['器物','体系','方式','时间','出处'], hlds.map(r => `<tr data-sys="${esc(r.sys)}"><td>${A(r.obj)}</td><td>${sysChip(r.sys)}</td><td>${rich(r.how)}</td><td>${rich(r.time)}</td><td>${badge(r)}${cite(r)}</td></tr>`)) : noRec('本回未载此人持有的器物。')),
+    section('fact','基本资料', basicItems ? `<ul class="basic">${basicItems}</ul>` : noRec('已收录的回目中未载此人的字号、祖籍、外貌等基本资料。')),
+    section('rec','事件与战绩', parts.length ? parTable(parts.slice().sort((a,b)=>storyPos(a)-storyPos(b)),'person') : noRec('已收录的回目中未载此人参与的事件。')),
+    section('car','个人履历', exp.length ? table(['经历','类别','时期','体系','出处'], exp) : noRec('已收录的回目中未载此人的履历。'), {note:'按原文先后排列'}),
+    section('hld','持有器物', hlds.length ? table(['器物','体系','方式','时间','出处'], hlds.map(r => `<tr data-sys="${esc(r.sys)}"><td>${A(r.obj)}</td><td>${sysChip(r.sys)}</td><td>${rich(r.how)}</td><td>${rich(r.time)}</td><td>${badge(r)}${cite(r)}</td></tr>`)) : noRec('已收录的回目中未载此人持有的器物。')),
     section('rel','人物关系', (rels.length||rev.length) ? table(['体系','关系','对象','出处'],
         rels.map(s => `<tr data-sys="${esc(s.sys)}"><td>${sysChip(s.sys)}</td><td>${esc(s.rel)} ${s.st==='有争议'?stChip('有争议'):''}</td><td>${rich(s.o.t)}</td><td>${badge(s)}${cite(s)}</td></tr>`)
-        .concat(rev.map(s => `<tr data-sys="${esc(s.sys)}" class="revrow"><td>${sysChip(s.sys)}</td><td>${esc(REL_REVERSE[s.rel]||('被'+s.rel))} ${s.st==='有争议'?stChip('有争议'):''}</td><td>${A(subjOf(s))} <small>（据对方的记载）</small></td><td>${badge(s)}${cite(s)}</td></tr>`))) : noRec('本回未载此人的人物关系。')),
+        .concat(rev.map(s => `<tr data-sys="${esc(s.sys)}" class="revrow"><td>${sysChip(s.sys)}</td><td>${esc(REL_REVERSE[s.rel]||('被'+s.rel))} ${s.st==='有争议'?stChip('有争议'):''}</td><td>${A(subjOf(s))} <small>（据对方的记载）</small></td><td>${badge(s)}${cite(s)}</td></tr>`))) : noRec('已收录的回目中未载此人的人物关系。')),
     games.length ? section('game','游戏设定', table(['游戏条目','体系','说明'], games.map(g => `<tr data-sys="游戏"><td>${A(g.id)}</td><td>${sysChip('游戏')}</td><td>${rich(g.f['属性 / 技能（原样）'])} ${badge(g)}</td></tr>`)) + '<p class="note">游戏里的设定只作并列参考，不当作史实。</p>') : '',
     section('cmp','来源对照', cs.length ? cs.map(c => compareBlock(c)).join('') : noRec('暂无。'), {note:'同一件事，各来源怎么说'}),
     section('dsp','相关争议', dsp.length ? disputeCards(dsp) : noRec('暂无。')),
@@ -304,7 +307,7 @@ function personAliases(per, zi) {
   return all.filter(a => !zi.some(f => (f.o.t||'').includes(a)));
 }
 function personZi(per) { const ids = per.map(e => e.id); return D.statements.filter(s => ids.includes(s.s) && s.rel === '字'); }
-function personAffil(uni, name) {  // 归属：只用本回已有的履历记录（势力 / 人物），按原文先后
+function personAffil(uni, name) {  // 归属：只用已收录回目中的履历记录（势力 / 人物），按原文先后
   const out = [];
   D.careers.filter(r => r.who === uni).sort((a,b) => storyPos(a) - storyPos(b)).forEach(r => {
     const m = /\[\[((?:FOR|UNI)-[A-Z0-9-]+)\|([^\]]+)\]\]/.exec(r.target); if (!m) return;
@@ -556,7 +559,7 @@ function officePeople(oid) {
         const j = q.indexOf(t);
         if (j < 0) return;
         const i = p ? p.text.indexOf(q) : -1;
-        best = Math.min(best, (p ? p.n * 100000 : storyPos(r)) + (i >= 0 ? i : 0) + j);
+        best = Math.min(best, (p ? pbase(p) : storyPos(r)) + (i >= 0 ? i : 0) + j);
       });
     }));
     if (best === 1e9) rows.filter(r => r.who === who).forEach(r => { best = Math.min(best, storyPos(r)); });
@@ -725,13 +728,13 @@ function viewAbout() {
   <h2>1. 每句话后面的徽章</h2>
   <p>句子后面的 ${layerTag('L3')} 表示它的来源层级，点开看出处（作品、版本、段落、原文引文）。多个来源会并排显示多个层级。<span class="sgm">≈</span> 表示与另一条出自同一来源。没有出处的条目显示 <span class="lt L0">无出处</span>。</p>
   <h2>2. 来源层级</h2><ul class="layers wide">${D.layers.map(l => `<li>${layerTag(l.id)} <b>${esc(l.name)}</b><small>${esc(l.eg)}</small></li>`).join('')}</ul>
-  <h2>3. 知识体系</h2><p>${D.systems.map(sysChip).join(' ')}　体系决定“这一条属于哪套知识”。本回只录入了“演义”体系；切到其他体系时会写“尚未整理”，<b>这不代表历史或作品里没有</b>。</p>
-  <h2>4. 状态</h2><p>${D.statuses['知识'].map(stChip).join(' ')}　“已知”仅表示<b>本回原文里明确这样写</b>，不代表史实；指代需要推断的写“推定”。</p>
+  <h2>3. 知识体系</h2><p>${D.systems.map(sysChip).join(' ')}　体系决定“这一条属于哪套知识”。目前只录入了“演义”体系；切到其他体系时会写“尚未整理”，<b>这不代表历史或作品里没有</b>。</p>
+  <h2>4. 状态</h2><p>${D.statuses['知识'].map(stChip).join(' ')}　“已知”仅表示<b>原文里明确这样写</b>，不代表史实；指代需要推断的写“推定”。</p>
   <h2>5. 普通阅读 / 研究模式</h2><p>研究模式在每句话后直接展开出处与引文，并显示原文覆盖、文献索引等核对用内容；普通模式只留徽章。</p>
-  <h2>6. 异写与指代提示</h2><p>本回出现的同名异写（如“朱隽 / 朱儁”“封谞 / 封胥”“丈八点钢矛 / 丈八蛇矛”）放在“争议 / 异写”里，仅是同一文本内的提示。</p>
+  <h2>6. 异写与指代提示</h2><p>原文中出现的同名异写与指代不明处（如“朱隽 / 朱儁”“封谞 / 封胥”“段圭 / 段珪”“何曲 / 何苗”“丈八点钢矛 / 丈八蛇矛”）放在“争议 / 异写”里，仅是同一部作品内的提示。</p>
   <h2>7. 目前没有的内容</h2><p>没有 AI 问答、时间轴动画、地图、关系图谱，也没有历史 / 民间 / 游戏层的数据。</p></div>`, '阅读指南');
 }
-function view404() { page(`<div class="title"><h1>没有找到这一页</h1></div><div class="rest"><p>这个地址没有对应的页面（目前只收录了《三国演义》第一回的条目）。<a href="#/">回首页</a>　<a href="#/categories">看分类</a></p></div>`, '未找到'); }
+function view404() { page(`<div class="title"><h1>没有找到这一页</h1></div><div class="rest"><p>这个地址没有对应的页面（目前只收录了${esc(D.meta.dataset.replace(/（[^）]*）$/, ''))}的条目）。<a href="#/">回首页</a>　<a href="#/categories">看分类</a></p></div>`, '未找到'); }
 
 /* ---------- 出处抽屉 ---------- */
 function openDrawer(id) {
