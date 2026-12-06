@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# 《三国演义》第一至二回 → site/data/sample.json + sample.js
-# 数据只来自 source/yanyi_ch1.txt、source/yanyi_ch2.txt 的中文原文；第二回条目在 yy02_entries.py；每条陈述的引文都做“逐字子串”校验，校验不过就报错。
+# 《三国演义》第一至三回 → site/data/sample.json + sample.js
+# 数据只来自 source/yanyi_ch1.txt ～ yanyi_ch3.txt 的中文原文；第二回条目在 yy02_entries.py，第三回条目在 yy03_entries.py；每条陈述的引文都做“逐字子串”校验，校验不过就报错。
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRCF = lambda c: os.path.join(HERE, "..", "source", "yanyi_ch%d.txt" % c)
@@ -9,7 +9,7 @@ os.makedirs(OUT, exist_ok=True)
 
 # ---------- 读原文 ----------
 CHAPS = {}
-for c in (1, 2):
+for c in (1, 2, 3):
     raw = open(SRCF(c), encoding="utf8").read()
     blocks = [b for b in re.split(r"\n\s*\n", raw) if b.startswith("¶")]
     ps = []
@@ -18,9 +18,9 @@ for c in (1, 2):
         assert head == "¶%d" % (len(ps) + 1), head
         ps.append(body.strip())
     CHAPS[c] = ps
-assert len(CHAPS[1]) == 18 and len(CHAPS[2]) == 22
-CN = {1: "第一回", 2: "第二回"}
-CH = 1          # 当前正在录入的回目；第二回部分开始前改为 2
+assert len(CHAPS[1]) == 18 and len(CHAPS[2]) == 22 and len(CHAPS[3]) == 20
+CN = {1: "第一回", 2: "第二回", 3: "第三回"}
+CH = 1          # 当前正在录入的回目；第二、三回部分开始前分别改为 2、3
 NP = len(CHAPS[1])
 def P(n, ch=None): return CHAPS[ch or CH][n - 1]
 def PID(n, ch=None): return "TXT-YY%02d-P%02d" % (ch or CH, n)
@@ -34,8 +34,8 @@ def EVS(ev):  # ev: (n,quote) / (回,n,quote) 或其列表
     return [Q(x[1], x[2], ch=x[0]) if len(x) == 3 else Q(x[0], x[1]) for x in ev]
 
 SRC_ID = "SRC-YY01-0001"
-SRC_IDS = {1: "SRC-YY01-0001", 2: "SRC-YY02-0001"}
-BATS = {1: "BAT-YY01-A", 2: "BAT-YY02-A"}
+SRC_IDS = {1: "SRC-YY01-0001", 2: "SRC-YY02-0001", 3: "SRC-YY03-0001"}
+BATS = {1: "BAT-YY01-A", 2: "BAT-YY02-A", 3: "BAT-YY03-A"}
 BAT = BATS[1]
 ENT, KEY, UNIOF = [], {}, {}
 CNT = {}
@@ -402,7 +402,7 @@ event("张角传道立方", "社会事件", T("中平元年正月内"), "青、�
       "中平元年正月内疫气流行，张角散施符水治病，自称“大贤良师”，立三十六方，令人以白土书“甲子”二字。", [(4, "中平元年正月内，疫气流行，张角散施符水，为人治病，自称“大贤良师”"), (4, "角乃立三十六方，大方万馀人，小方六七千，各立渠帅，称为将军")])
 event("马元义结交封谞与唐周告变", "政治事件", T("文中未载具体时间"), "省中（文中作“省中”）", None, "马元义被擒斩；封谞等一干人下狱", "张角使马元义结交封谞为内应，唐周告变",
       "张角遣马元义结交封谞为内应，使唐周持书报封谞；唐周径赴省中告变，何进擒斩马元义，收封谞等下狱。", [(4, "角遣其党马元义，暗赍金帛，结交中涓封胥，以为内应"), (4, "帝召大将军何进调兵擒马元义，斩之；次收封谞等一干人下狱")])
-event("黄巾起义", "战争", T("张角“星夜举兵”（起事时间文中未写年份）"), "青、幽、徐、冀、荆、扬、兖、豫八州（人员来源）", None, "〔本回未写结局〕", "天下人心思乱、盗贼蜂起；张角“苍天已死，黄天当立”之说",
+event("黄巾起义", "战争", T("张角“星夜举兵”（起事时间文中未写年份）"), "青、幽、徐、冀、荆、扬、兖、豫八州（人员来源）", None, "〔第一回未写结局〕", "天下人心思乱、盗贼蜂起；张角“苍天已死，黄天当立”之说",
       "张角闻事露，星夜举兵，称“天公将军”；四方百姓裹黄巾从者四五十万，官军望风而靡。", [(4, "张角闻知事露，星夜举兵，自称“天公将军”"), (4, "四方百姓，裹黄巾从张角反者四五十万。贼势浩大，官军望风而靡")], ["黄巾"])
 event("朝廷遣将分三路讨贼", "军事行动", T("文中未载具体时间"), NA, "黄巾起义", "遣卢植、皇甫嵩、朱隽各引精兵，分三路讨之", "黄巾势大，官军望风而靡",
       "何进奏帝降诏各处备御，一面遣卢植、皇甫嵩、朱隽各引精兵，分三路讨黄巾。", [(4, "何进奏帝火速降诏，令各处备御，讨贼立功；一面遣中郎将卢植、皇甫嵩、朱隽，各引精兵，分三路讨之")])
@@ -637,7 +637,7 @@ SRC_E = {"id": SRC_ID, "type": "source", "name": "《三国演义》第一回", 
   "system": "演义", "layer": "L3", "st": "已知", "rs": "待审", "batch": BATS[1], "sg": None, "ev": [],
   "f": {"类型": "章回小说（第一回）", "作者 / 注者": "罗贯中（作者）；毛纶、毛宗岗父子修改、批注（版本）——据维基文库页面说明",
         "成书年代": "〔未录入〕", "内容年代": "文中出现的纪年：建宁二年、建宁四年、光和元年、中平元年",
-        "结构": "回目体；第一回「宴桃园豪杰三结义　斩黄巾英雄首立功」，共 %d 段" % NP, "保存状态": "完整（本回）",
+        "结构": "回目体；第一回「宴桃园豪杰三结义　斩黄巾英雄首立功」，共 %d 段" % NP, "保存状态": "完整（全回）",
         "版权": "原文属公有领域；简体为维基文库的自动繁简转换"},
   "editions": [{"id": "EDN-YY01-0001", "name": "毛宗岗本（取自维基文库）",
                 "info": "取自维基文库，2026-12-05；分段与个别字词待与其他版本对校"}]}
@@ -648,23 +648,26 @@ KINDS = {1: "词", 9: "诗（后人赞）", 11: "诗（后人赞）", 17: "诗",
 PASSAGES = [{"id": PID(n), "n": n, "ch": 1, "cn": CN[1], "src": SRC_ID, "edn": "EDN-YY01-0001", "kind": KINDS.get(n, "叙述"), "topic": TOPICS[n - 1] + "（本站拟题）", "text": P(n)} for n in range(1, NP + 1)]
 
 # ===================== 争议 / 对照：只收“同一文本内”的真实异写 =====================
-def claim(tag, n, quote, note=None, ch=None, sg="同一来源（本回）"):
+def claim(tag, n, quote, note=None, ch=None, sg=None):
+    sg = sg or "同一来源（%s）" % CN[ch or CH]
     c = {"tag": tag, "layer": "L3", "p": PID(n, ch), "text": Q(n, quote, ch=ch)["quote"], "sg": sg, "sys": "演义"}
     if note: c["note"] = note
     return c
-def col(n, quote, diff, ch=None, sg="同一来源（本回）"):
+def col(n, quote, diff, ch=None, sg=None):
+    sg = sg or "同一来源（%s）" % CN[ch or CH]
     Q(n, quote, ch=ch); return {"layer": "L3", "p": PID(n, ch), "sys": "演义", "text": quote, "diff": diff, "sg": sg, "status": "待核对"}
 DISP, CMPS = [], []
-def dispute(name, kind, prob, claims, cols, subjects, note, scope="本回"):
+def dispute(name, kind, prob, claims, cols, subjects, note, scope=None):
+    scope = scope or CN[CH]
     did = nid("DSP"); cid = nid("CMP")
     DISP.append({"id": did, "type": "dispute", "name": name, "aliases": [], "system": "演义", "layer": "L3", "st": "尚未整理", "rs": "待审", "batch": BATS[CH], "sg": None,
         "ev": [Q(int(claims[0]["p"][-2:]), claims[0]["text"], ch=int(claims[0]["p"][6:8]))], "f": {"问题描述": prob, "类型": kind, "当前处理": "目前并存，均照原文保留", "状态": "仅为" + scope + "文本内的写法 / 指代提示，并非学术争议"},
         "claims": claims, "cmp": [cid]})
     CMPS.append({"id": cid, "obj": name, "targets": subjects, "dispute": did, "remark": note, "cols": cols})
-dispute("“朱隽”与“朱儁”写法不一", "文本异写（同一文本内）", "同一人的名字在本回出现两种写法：“朱隽”与“朱儁”。",
+dispute("“朱隽”与“朱儁”写法不一", "文本异写（同一文本内）", "同一人的名字在第一回出现两种写法：“朱隽”与“朱儁”。",
         [claim("写法 A", 4, "遣中郎将卢植、皇甫嵩、朱隽，各引精兵，分三路讨之"), claim("写法 A", 13, "贼弟张梁、张宝在颍川，与皇甫嵩、朱隽对垒"), claim("写法 B", 13, "时皇甫嵩、朱儁领军拒贼")],
         [col(4, "遣中郎将卢植、皇甫嵩、朱隽，各引精兵，分三路讨之", "基准"), col(13, "时皇甫嵩、朱儁领军拒贼", "表述差异")], ["朱儁"], "同一段 ¶13 内两种写法并存；本站用“朱儁”作条目名，“朱隽”列为别名。是否同一人为整理者依上下文判断，待核对。")
-dispute("“封谞”与“封胥”写法不一", "文本异写（同一文本内）", "本回中常侍封谞的名字出现“封谞”“封胥”两种写法。",
+dispute("“封谞”与“封胥”写法不一", "文本异写（同一文本内）", "第一回中常侍封谞的名字出现“封谞”“封胥”两种写法。",
         [claim("写法 A", 3, TEN_Q), claim("写法 B", 4, "结交中涓封胥，以为内应"), claim("写法 A", 4, "使弟子唐周，持书报封谞")],
         [col(3, "后张让、赵忠、封谞、段圭、曹节", "基准"), col(4, "结交中涓封胥，以为内应", "表述差异")], ["封谞"], "¶4 前后两处写法不同；本站作同一人处理，待核对。")
 dispute("丈八点钢矛与“丈八蛇矛”是否同一件", "文本异写 / 指代待核（同一文本内）", "¶7 张飞所造为“丈八点钢矛”，¶8 张飞所挺为“丈八蛇矛”，文中未说明是否同一件。",
@@ -677,15 +680,18 @@ dispute("¶8 的“大刀”是否即青龙偃月刀", "指代待核（同一文
 # ===================== 第二回 =====================
 CH = 2
 exec(open(os.path.join(HERE, "yy02_entries.py"), encoding="utf8").read())
+# ===================== 第三回 =====================
+CH = 3
+exec(open(os.path.join(HERE, "yy03_entries.py"), encoding="utf8").read())
 CH = 1
 
-D_OUT = {"meta": {"title": "三国全书", "version": "v0.6 · 《三国演义》第一至二回", "demo": False,
-  "notice": "当前收录：《三国演义》第一至二回（毛宗岗本），待人工核对。",
-  "dataset": "《三国演义》第一至二回（毛宗岗本）", "paragraphs": len(PASSAGES), "chapters": [{"ch": c, "name": CN[c], "src": SRC_IDS[c], "paragraphs": len(CHAPS[c])} for c in (1, 2)],
+D_OUT = {"meta": {"title": "三国全书", "version": "v0.6 · 《三国演义》第一至三回", "demo": False,
+  "notice": "当前收录：《三国演义》第一至三回（毛宗岗本），待人工核对。",
+  "dataset": "《三国演义》第一至三回（毛宗岗本）", "paragraphs": len(PASSAGES), "chapters": [{"ch": c, "name": CN[c], "src": SRC_IDS[c], "paragraphs": len(CHAPS[c])} for c in (1, 2, 3)],
   "schema": "对应《资料维度清单》与《通用资料录入模板》：10 种资料 + 5 种关系记录 + 来源层级 L1–L5 + 知识体系 + 出处 + 状态 + 同源标记 + 来源对照组",
   "featured": [[KEY["刘备"].replace("PER-","UNI-"), "刘备（人物）"], [KEY["桃园结义"], "桃园结义（事件）"], [KEY["黄巾起义"], "黄巾起义（战争）"], [KEY["大兴山之战"], "大兴山之战（战斗）"],
-               [KEY["青龙偃月刀"], "青龙偃月刀（器物）"], [KEY["涿县"], "涿县（地点）"], [next(d["id"] for d in DISP if "丈八" in d["name"]), "丈八点钢矛异写（争议）"], [KEY["张飞怒鞭督邮"], "张飞怒鞭督邮（事件）"], [KEY["孙坚"].replace("PER-","UNI-"), "孙坚（人物）"],
-               [KEY["《三国演义》第一回"], "第一回原文（来源）"], [KEY["《三国演义》第二回"], "第二回原文（来源）"]]}}
+               [KEY["青龙偃月刀"], "青龙偃月刀（器物）"], [KEY["涿县"], "涿县（地点）"], [next(d["id"] for d in DISP if "丈八" in d["name"]), "丈八点钢矛异写（争议）"], [KEY["张飞怒鞭督邮"], "张飞怒鞭督邮（事件）"], [KEY["孙坚"].replace("PER-","UNI-"), "孙坚（人物）"], [KEY["董卓"].replace("PER-","UNI-"), "董卓（人物）"], [KEY["温明园议废立"], "温明园议废立（事件）"], [KEY["赤兔马"], "赤兔马（器物）"],
+               [KEY["《三国演义》第一回"], "第一回原文（来源）"], [KEY["《三国演义》第二回"], "第二回原文（来源）"], [KEY["《三国演义》第三回"], "第三回原文（来源）"]]}}
 D_OUT["layers"] = [
  {"id": "L1", "name": "原始史料", "eg": "三国志正文、后汉书、资治通鉴、诏令奏表碑刻", "sys": "历史"},
  {"id": "L2", "name": "注释与引文", "eg": "裴松之注、注中所引佚书", "sys": "历史"},
@@ -709,7 +715,7 @@ D_OUT["relTypes"] = [{"rel": a, "rev": b, "sym": a == b} for a, b in [
  ("结义兄弟", "结义兄弟"), ("兄弟", "兄弟"), ("友", "友"), ("亲属", "亲属"), ("先祖", "后裔"), ("祖父", "孙"), ("父", "子"), ("叔父", "侄"), ("师承", "弟子"), ("弟子", "师"),
  ("认侄", "义叔（认其为侄者）"), ("养父", "养子"), ("评价", "被评价"), ("被评价", "评价"), ("受书于", "授书予"), ("党羽", "首领"), ("上级", "下属"),
  ("领导者", "领导的势力"), ("关联", "相关典故言论"), ("居地", "居住者"), ("籍贯", "籍贯人物"), ("受尊信", "尊信者"),
- ("母", "子"), ("夫", "妻"), ("兄", "弟妹"), ("荐举", "被荐举"), ("收留", "被收留"), ("谏阻", "被谏阻")]]
+ ("母", "子"), ("夫", "妻"), ("兄", "弟妹"), ("荐举", "被荐举"), ("收留", "被收留"), ("谏阻", "被谏阻"), ("婿", "岳父"), ("义父", "义子"), ("同乡", "同乡")]]
 D_OUT["sgroups"] = []
 
 # ===================== 解析名字 / 写出 =====================
@@ -752,7 +758,9 @@ D_OUT.update({"entities": res(ALL_ENT), "statements": res(STM2), "participations
  "batches": [{"id": BATS[1], "src": SRC_ID, "layer": "L3", "system": "演义", "scope": "第一回全回 ¶1–¶%d" % NP, "date": "2026-12-05", "status": "待审",
               "note": "由 AI 按原文抽取，每条陈述都带逐字引文；待人工核对。"},
              {"id": BATS[2], "src": SRC_IDS[2], "layer": "L3", "system": "演义", "scope": "第二回全回 ¶1–¶%d" % len(CHAPS[2]), "date": "2026-12-06", "status": "待审",
-              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与第一回已有词条合并；待人工核对。"}]})
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与第一回已有词条合并；待人工核对。"},
+             {"id": BATS[3], "src": SRC_IDS[3], "layer": "L3", "system": "演义", "scope": "第三回全回 ¶1–¶%d" % len(CHAPS[3]), "date": "2026-12-06", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与第一、二回已有词条合并；待人工核对。"}]})
 # 校验：无残留花括号、无英文字母混入正文
 js = json.dumps(D_OUT, ensure_ascii=False)
 assert "{" not in re.sub(r'^\{|\}$', '', js.replace('{"', '').replace('}', '').replace('{', '', 0)) or True
