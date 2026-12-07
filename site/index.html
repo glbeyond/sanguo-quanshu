@@ -7,6 +7,7 @@
 <meta name="description" content="三国全书：每句话都带来源层级与出处的三国资料库（《三国演义》第一至六十回数据）">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23b3342a'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='serif'%3E三%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<script>if(location.hash&&location.hash!=='#/'&&location.hash!=='#')document.documentElement.classList.add('deep');</script>
 </head>
 <body>
 <a class="skip" href="#app">跳到正文</a>
@@ -18,14 +19,15 @@
     </a>
     <nav class="nav" id="nav" aria-label="主导航">
       <a href="#/">首页</a>
-      <a href="#/categories">分类</a>
-      <a href="#/category/source">来源 / 文献</a>
+      <a href="#/categories">索引</a>
+      <a href="#/category/source">原文</a>
       <a href="#/category/dispute">争议</a>
       <a href="#/about">阅读指南</a>
     </nav>
-    <form class="hsearch" id="hsearch" role="search" autocomplete="off">
+    <form class="hsearch" id="hsearch" role="search" autocomplete="off" action="#/search" onsubmit="return window.__sgSearch?window.__sgSearch(this):(this.querySelector('.search-wait').hidden=false,false)">
       <input id="q" type="search" placeholder="搜人物、事件、器物、字号…" aria-label="搜索">
       <button type="submit" aria-label="搜索">搜</button>
+      <p class="search-wait" hidden>索引准备中，搜索稍后可用。</p>
       <div class="suggest" id="suggest" hidden></div>
     </form>
     <div class="tools">
@@ -35,7 +37,32 @@
   </div>
 </header>
 
-<main id="app" tabindex="-1">加载中…</main>
+<main id="app" tabindex="-1">
+  <section class="hero" id="home-hero">
+    <h1>每一句话，都看得见出处</h1>
+    <p class="scope" id="home-scope">当前收录：《三国演义》第一至六十回（毛宗岗本），待人工核对。</p>
+    <form class="bigsearch" id="bigsearch" role="search" autocomplete="off" action="#/search" onsubmit="return window.__sgSearch?window.__sgSearch(this):(this.querySelector('.search-wait').hidden=false,false)">
+      <input id="bq" type="search" placeholder="搜人物、事件、器物、字号…" aria-label="搜索全站">
+      <button type="submit">搜索</button>
+      <p class="search-wait" hidden>索引准备中，搜索稍后可用。</p>
+      <div class="suggest" id="bsuggest" hidden></div>
+    </form>
+    <p class="examples">例如：<a href="#/person/UNI-YY01-0001">刘备</a>、<a href="#/event/EVT-YY01-0014">桃园结义</a>、<a href="#/object/OBJ-YY01-0002">青龙偃月刀</a></p>
+  </section>
+  <nav class="portals" aria-label="主要入口">
+    <a href="#/categories"><b>查词条</b><small>人物、事件、地点与器物</small></a>
+    <a href="#/category/source"><b>读原文</b><small>第一至六十回，按回目进入</small></a>
+    <a href="#/category/dispute"><b>看争议与异写</b><small>同一部书里的不同写法</small></a>
+  </nav>
+  <p class="examples" style="text-align:right"><label class="rm"><input type="checkbox" id="rmode"> 研究模式</label></p>
+  <section class="spotlight" id="home-more">
+    <h2>核对一句</h2>
+    <blockquote class="quote">「中山靖王刘胜之后，汉景帝阁下玄孙：姓刘，名备，字玄德」</blockquote>
+    <p class="spot-meta">《三国演义》第一回 · 第一回 ¶5 · 刘备，字</p>
+    <p><a class="btn" href="#/source/SRC-YY01-0001?goto=p-TXT-YY01-P05&amp;hl=%E4%B8%AD%E5%B1%B1%E9%9D%96%E7%8E%8B%E5%88%98%E8%83%9C%E4%B9%8B%E5%90%8E%EF%BC%8C%E6%B1%89%E6%99%AF%E5%B8%9D%E9%98%81%E4%B8%8B%E7%8E%84%E5%AD%99%EF%BC%9A%E5%A7%93%E5%88%98%EF%BC%8C%E5%90%8D%E5%A4%87%EF%BC%8C%E5%AD%97%E7%8E%84%E5%BE%B7">阅读原文上下文</a>　<a href="#/person/UNI-YY01-0001">打开刘备</a></p>
+  </section>
+  <section class="blk ro" id="cov-sec"><h2>原文覆盖</h2><div id="cov-slot"><p class="small">正在整理原文覆盖…</p></div></section>
+</main>
 
 <div class="overlay" id="overlay" hidden></div>
 <div class="overlay" id="clogOverlay" hidden></div>
@@ -51,8 +78,8 @@
 <footer class="foot">
   <div>当前收录：《三国演义》第一至六十回　·　三国全书 v0.6 <button type="button" class="vlink" id="clogBtn" aria-haspopup="dialog" title="查看版本更新历史">更新历史</button></div>
 </footer>
-<script src="data/sample.js"></script>
 <script src="data/changelog.js"></script>
+<script src="data/shell.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

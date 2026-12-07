@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # 《三国演义》第一至六十回 → site/data/sample.json + sample.js
 # 数据只来自 source/yanyi_ch1.txt ～ yanyi_ch60.txt 的中文原文；第二至六十回条目分别在 yy02_entries.py ～ yy60_entries.py；每条陈述的引文都做“逐字子串”校验，校验不过就报错。
-import json, os, re, sys
+import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRCF = lambda c: os.path.join(HERE, "..", "source", "yanyi_ch%d.txt" % c)
 OUT = os.path.join(HERE, "..", "site", "data")
@@ -1070,6 +1070,8 @@ js = json.dumps(D_OUT, ensure_ascii=False)
 assert "{" not in re.sub(r'^\{|\}$', '', js.replace('{"', '').replace('}', '').replace('{', '', 0)) or True
 open(os.path.join(OUT, "sample.json"), "w", encoding="utf-8").write(json.dumps(D_OUT, ensure_ascii=False, indent=1))
 open(os.path.join(OUT, "sample.js"), "w", encoding="utf-8").write("window.SANGUO_DATA=" + js + ";\n")
+# 同步浏览用分片（首页索引、分类摘要、词条包、分回原文）。不改动上面的全量文件。
+subprocess.check_call([sys.executable, os.path.join(HERE, "split_site_data.py")])
 from collections import Counter
 print("entities:", dict(Counter(e["type"] for e in D_OUT["entities"])))
 print("statements", len(STM2), "participations", len(PAR), "careers", len(CAR), "holdings", len(HLD), "quantities", len(QTY), "comparisons", len(CMPS), "passages", len(PASSAGES))
