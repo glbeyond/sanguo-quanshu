@@ -390,7 +390,7 @@ function homeInner() {
   return `<section class="hero" id="home-hero"><h1>每一句话，都看得见出处</h1><p class="scope" id="home-scope">当前收录：${esc(SH.meta.dataset)}，待人工核对。共 ${c.entities || ''} 条。</p>
     <form class="bigsearch" id="bigsearch" role="search" autocomplete="off" action="#/search" onsubmit="return window.__sgSearch?window.__sgSearch(this):false"><input id="bq" type="search" placeholder="搜人物、事件、器物、字号…" aria-label="搜索全站"><button type="submit">搜索</button><p class="search-wait" hidden>索引准备中，搜索稍后可用。</p><div class="suggest" id="bsuggest" hidden></div></form>
     <p class="examples">例如：${ex}</p></section>
-    <nav class="portals" aria-label="主要入口"><a href="#/categories"><b>查词条</b><small>人物、事件、地点与器物</small></a><a href="#/category/source"><b>读原文</b><small>第一至六十回，按回目进入</small></a><a href="#/category/dispute"><b>看争议与异写</b><small>同一部书里的不同写法</small></a></nav>
+    <nav class="portals" aria-label="主要入口"><a href="#/categories"><b>查词条</b><small>人物、事件、地点与器物</small></a><a href="#/category/source"><b>读原文</b><small>第一至八十回，按回目进入</small></a><a href="#/category/dispute"><b>看争议与异写</b><small>同一部书里的不同写法</small></a></nav>
     <p class="examples" style="text-align:right"><label class="rm"><input type="checkbox" id="rmode" ${state.research ? 'checked' : ''}> 研究模式</label></p>
     ${spotlightHTML()}
     <section class="blk ro" id="cov-sec"><h2>原文覆盖</h2><div id="cov-slot"><p class="small">正在整理原文覆盖…</p></div></section>`;
@@ -752,7 +752,7 @@ async function viewCategory(type, q, my) {
   const t = types[type];
   if (!t) return view404();
   if (type === 'source') {
-    page(`${crumbs([['首页', '#/'], ['索引', '#/categories'], [t.name]])}<div class="title"><h1>原文目录</h1></div><p class="small">六十回按十回一组。点回目直接打开。</p>${chapterIndexHTML()}`, '原文');
+    page(`${crumbs([['首页', '#/'], ['索引', '#/categories'], [t.name]])}<div class="title"><h1>原文目录</h1></div><p class="small">八十回按十回一组。点回目直接打开。</p>${chapterIndexHTML()}`, '原文');
     return;
   }
   const url = listUrl(type);
