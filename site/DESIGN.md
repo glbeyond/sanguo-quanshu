@@ -7,13 +7,20 @@
 ## 1. 文件与运行
 ```
 site/
-  index.html        外壳（页头、搜索、出处抽屉）
-  app.js            hash 路由 SPA，纯原生 JS，无依赖
-  style.css         两套外观：清爽 / 古籍
-  data/sample.json  《三国演义》第一回数据（与录入模板字段一致，可替换）
-  data/sample.js    同一份数据的 JS 包装（让 file:// 双击也能打开）；由 site_tools/build_yy01_data.py 读取 source/yanyi_ch1.txt 同时生成（生成时校验：每条引文必须是对应段落的逐字子串）
+  index.html          外壳。标题、主搜索和三个入口写在 HTML 里，不等待全量数据
+  app.js              hash 路由。分类分页、词条与原文按访问加载
+  style.css           两套外观：清爽 / 古籍
+  data/sample.json    全量数据（与 sample.js 同源，供生成与核对，页面不直接加载）
+  data/sample.js      全量数据的 JS 包装
+  data/shell.js       首页用的轻量索引：搜索、计数、回目、精选例句
+  data/lists/*.json   各分类的列表摘要，打开分类时加载
+  data/entry/*.json   词条包，打开该词条时加载
+  data/text/chNN.json 分回原文与段落引用，打开该回时加载
+  data/coverage.json  原文覆盖格子，只在研究模式打开时加载
 ```
-本地：`cd site && python3 -m http.server`，打开 `http://localhost:8000/`。可直接放进 GitHub Pages 的 `site/` 或根目录。
+全量文件仍由 `site_tools/build_yanyi_data.py` 生成，并会接着调用 `site_tools/split_site_data.py` 写出上面的分片。只重做分片时：`python3 site_tools/split_site_data.py`。生成时仍校验每条引文是对应段落的逐字子串。
+
+本地请用服务器打开（分片用 fetch，不能靠 file:// 双击）：`cd site && python3 -m http.server`，然后访问 `http://localhost:8000/`。可直接放进 GitHub Pages 的 `site/`。
 
 ## 2. 数据怎么对应录入模板（换数据只改 JSON）
 | 展示层 | JSON 字段 | 对应录入模板 / dimensions.md |
