@@ -315,6 +315,13 @@ html.deep:not(.routed) #app{visibility:hidden}
 .pager form{display:inline-flex;gap:6px;align-items:center}
 .pager input{width:4.2em;padding:6px;border:1px solid var(--line);border-radius:4px;font:16px var(--sans);background:var(--panel);color:var(--ink)}
 .pager-mob{display:none}
+.pager .dots{display:inline-flex;align-items:center;padding:0 2px;color:var(--ink2);border:0;background:transparent}
+.pager .jtot{color:var(--ink2);font-size:14px;white-space:nowrap}
+.pager form.jumpform{margin-left:6px}
+.pager-mob{flex-direction:column;align-items:stretch;gap:10px}
+.pager-mob .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:0;border:0;background:transparent;min-height:0}
+.pager-mob form.jumpform{margin-left:0;justify-content:center;flex-wrap:wrap}
+.pager-mob .pg{flex:1 1 auto;min-width:0;white-space:nowrap}
 .list-desk{display:block}
 .dir{list-style:none;margin:0;padding:0}
 .dir{display:none}
@@ -386,6 +393,9 @@ mark.hit{background:#f4d48a;padding:0 1px}
   .pager-desk{display:none}
   .pager-mob{display:flex}
   .pager a,.pager button,.pager span.on,.pager span.off{min-height:44px}
+  .pager-mob a,.pager-mob span.off,.pager-mob .pg{padding-left:10px;padding-right:10px}
+  .pager-mob .mrow{gap:6px}
+  .pager-mob input{width:3.6em;min-height:44px}
   .evb{min-height:40px}
   .portals{grid-template-columns:1fr}
   .passage{grid-template-columns:2.6em minmax(0,1fr);padding:14px 0}

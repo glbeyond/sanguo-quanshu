@@ -338,14 +338,19 @@ function pagerHTML(kind, type, q, page, pages) {
     if (kind === 'layer') return '#/layer/' + type + (n > 1 ? '?page=' + n : '');
     return catHref(type, nq);
   };
+  const first = page > 1 ? `<a rel="first" href="${hrefOf(1)}">首页</a>` : '<span class="off" aria-disabled="true">首页</span>';
   const prev = page > 1 ? `<a rel="prev" href="${hrefOf(page - 1)}">上一页</a>` : '<span class="off">上一页</span>';
   const next = page < pages ? `<a rel="next" href="${hrefOf(page + 1)}">下一页</a>` : '<span class="off">下一页</span>';
+  const ell = '<span class="dots" aria-hidden="true">…</span>';
   let nums = '';
   const from = Math.max(1, page - 2), to = Math.min(pages, page + 2);
+  // 页数多时，窗口之外用省略号隔开：首页在左、末页在右
+  if (from > 1) nums += `<a href="${hrefOf(1)}">1</a>` + (from > 2 ? ell : '');
   for (let i = from; i <= to; i++) nums += i === page ? `<span class="on" aria-current="page">${i}</span>` : `<a href="${hrefOf(i)}">${i}</a>`;
-  const last = to < pages ? `<a href="${hrefOf(pages)}">末页</a>` : '';
-  const desk = `<nav class="pager pager-desk" aria-label="分页">${prev}${nums}${last}${next}</nav>`;
-  const mob = `<nav class="pager pager-mob" aria-label="分页">${prev}<span class="pg">第 ${page} / ${pages} 页</span><form id="jumpform" data-kind="${esc(kind)}" data-type="${esc(type)}" data-pages="${pages}"><input type="number" min="1" max="${pages}" value="${page}" aria-label="页码" inputmode="numeric"><button type="submit">跳转</button></form>${next}</nav>`;
+  if (to < pages) nums += (to < pages - 1 ? ell : '') + `<a rel="last" href="${hrefOf(pages)}">末页</a>`;
+  const jump = (cls) => `<form class="jumpform ${cls}" data-kind="${esc(kind)}" data-type="${esc(type)}" data-pages="${pages}"><span class="jtot">共 ${pages} 页</span><input type="text" inputmode="numeric" pattern="[0-9]*" value="${page}" aria-label="跳转到第几页"><button type="submit">跳转</button></form>`;
+  const desk = `<nav class="pager pager-desk" aria-label="分页">${first}${prev}${nums}${next}${jump('')}</nav>`;
+  const mob = `<nav class="pager pager-mob" aria-label="分页"><span class="mrow">${first}${prev}<span class="pg">第 ${page} / ${pages} 页</span>${next}</span>${jump('mjump')}</nav>`;
   return desk + mob;
 }
 function clampPage(kind, type, q, n, pages) {
@@ -994,11 +999,13 @@ document.addEventListener('submit', ev => {
     q.kw = String(new FormData(form).get('kw') || '').trim();
     delete q.page;
     location.hash = catHref(type, q);
-  } else if (form.id === 'jumpform') {
+  } else if (form.classList.contains('jumpform')) {
     ev.preventDefault();
     const pages = parseInt(form.dataset.pages, 10) || 1;
-    let n = parseInt(form.querySelector('input').value, 10);
-    if (!n || n < 1) n = 1;
+    const raw = String(form.querySelector('input').value || '').trim();
+    if (!/^[0-9]+$/.test(raw)) return;   // 空的或不是数字：不跳
+    let n = parseInt(raw, 10);
+    if (n < 1) n = 1;
     if (n > pages) n = pages;
     const q = readQuery();
     q.page = String(n);
