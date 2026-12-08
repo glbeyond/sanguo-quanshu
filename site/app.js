@@ -382,7 +382,11 @@ function chapterIndexHTML() {
 function spotlightHTML() {
   const s = SH.spotlight;
   if (!s) return '';
-  return `<section class="spotlight"><h2>核对一句</h2><blockquote class="quote">「${esc(s.quote)}」</blockquote><p class="spot-meta">${esc(s.work)} · ${esc(s.loc)} · ${esc(s.who)}，${esc(s.rel)}</p><p><a class="btn" href="${esc(s.src)}">阅读原文上下文</a>　<a href="${esc(s.entry)}">打开${esc(s.who)}</a></p></section>`;
+  // 出处：书名已含回目（如“《三国演义》第一回”）时不再重复回目，只接段号；陈述写全（“刘备，字玄德”）
+  const work = String(s.work || ''), loc = String(s.loc || '');
+  const chm = /^(第[^ ¶]+回)\s*/.exec(loc);
+  const where = chm && work.endsWith(chm[1]) ? work + ' ' + loc.slice(chm[0].length) : work + ' · ' + loc;
+  return `<section class="spotlight"><h2>核对一句</h2><blockquote class="quote">「${esc(s.quote)}」</blockquote><p class="spot-meta">${esc(where)} · ${esc(s.who)}，${esc(s.rel)}${esc(s.text || '')}</p><p><a class="btn" href="${esc(s.src)}">阅读原文上下文</a>　<a href="${esc(s.entry)}">打开${esc(s.who)}</a></p></section>`;
 }
 function homeInner() {
   const c = SH.meta.counts || {};
@@ -485,7 +489,7 @@ async function viewPerson(uni, my) {
 
   const carTxt = new Set(cars.map(r => plain(r.target)));
   const exp = facts.filter(f => !bits.isBasic(f) && !carTxt.has(plain(f.o.t))).map(f => ({ k: storyPos(f), html: `<tr data-sys="${esc(f.sys)}"><td>${rich(f.o.t)}${f.q ? ` <small class="q">（${rich(f.q)}）</small>` : ''}</td><td>${esc(f.rel)}</td><td>—</td><td>${sysChip(f.sys)}</td><td>${badge(f)}${cite(f)}</td></tr>` }))
-    .concat(cars.map(r => ({ k: storyPos(r), html: `<tr data-sys="${esc(r.sys)}"><td>${rich(r.target)}</td><td>${rich(r.rtype)}</td><td>${isEmptyVal(r.period) ? '—' : rich(r.period)}</td><td>${sysChip(r.sys)}</td><td>${badge(r)}${cite(r)}</td></tr>` })))
+    .concat(cars.map(r => ({ k: storyPos(r), html: `<tr data-sys="${esc(r.sys)}"><td>${rich(r.target)}${r.note ? ` <small class="q">（${esc(r.note)}）</small>` : ''}</td><td>${rich(r.rtype)}</td><td>${isEmptyVal(r.period) ? '—' : rich(r.period)}</td><td>${sysChip(r.sys)}</td><td>${badge(r)}${cite(r)}</td></tr>` })))
     .concat(carsRev.map(r => ({ k: storyPos(r), html: `<tr data-sys="${esc(r.sys)}"><td>${A(r.who)} <small>（据对方的记载）</small></td><td>${rich(r.rtype)}</td><td>${isEmptyVal(r.period) ? '—' : rich(r.period)}</td><td>${sysChip(r.sys)}</td><td>${badge(r)}${cite(r)}</td></tr>` })))
     .sort((a, b) => a.k - b.k).map(x => x.html);
   const games = pageData.entities.filter(e => e.type === 'game' && e.uni === uni);
@@ -639,7 +643,7 @@ async function viewEntity(type, id, my) {
   if (type === 'force' || type === 'office') {
     const mem = pageData.careers.filter(r => (r.target || '').indexOf('[[' + e.id + '|') >= 0);
     recs = recs.concat(mem);
-    if (mem.length) add(type === 'force' ? 'mem' : 'hold', type === 'force' ? '成员与人员' : '任职记录', table(['人物', '体系', '类型', '时期', '出处'], mem.map(r => `<tr data-sys="${esc(r.sys)}"><td>${A(r.who)}</td><td>${sysChip(r.sys)}</td><td>${rich(r.rtype)}</td><td>${rich(r.period)}</td><td>${badge(r)}${cite(r)}</td></tr>`)));
+    if (mem.length) add(type === 'force' ? 'mem' : 'hold', type === 'force' ? '成员与人员' : '任职记录', table(['人物', '体系', '类型', '时期', '出处'], mem.map(r => `<tr data-sys="${esc(r.sys)}"><td>${A(r.who)}</td><td>${sysChip(r.sys)}</td><td>${rich(r.rtype)}${r.note ? ` <small class="q">（${esc(r.note)}）</small>` : ''}</td><td>${rich(r.period)}</td><td>${badge(r)}${cite(r)}</td></tr>`)));
   }
   const otherRows = pageData.statements.filter(s => (s.s === e.id && !s.desc) || (s.o && s.o.ref === e.id));
   if (otherRows.length && type !== 'dispute') {
