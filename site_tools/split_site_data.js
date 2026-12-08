@@ -531,11 +531,11 @@ function main() {
   const ch1 = JSON.parse(fs.readFileSync(path.join(DATA, 'text', 'ch01.json'), 'utf8'));
   const para = ch1.passages.find(p => p.id === 'TXT-YY01-P05');
   if (!para.text.includes(zi.ev[0].quote)) throw new Error('引文不在原文中');
-  if (lists.person.length !== 898) throw new Error('人物条数 ' + lists.person.length);
+  if (lists.person.length !== 1065) throw new Error('人物条数 ' + lists.person.length);
   const shell = JSON.parse(fs.readFileSync(path.join(DATA, 'shell.js'), 'utf8').replace(/^window\.SANGUO_SHELL=/, '').replace(/;\n$/, ''));
   const hit = shell.search.filter(s => (s.name + ' ' + s.alias.join(' ')).includes('玄德'));
   if (!hit.some(s => s.name === '刘备')) throw new Error('搜索索引找不到玄德');
-  if (D.entities.length !== 3712 || D.statements.length !== 6097 || D.passages.length !== 2318) throw new Error('全量条数不符');
+  if (D.entities.length !== 4420 || D.statements.length !== 6748 || D.passages.length !== 2775) throw new Error('全量条数不符');
   console.log('校验通过');
 }
 
