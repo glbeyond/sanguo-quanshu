@@ -444,9 +444,17 @@ function buildShell(lists) {
   const ev0 = (zi.ev || [])[0];
   const p0 = passages[ev0.p];
   const src0 = byId[p0.src];
+  // 首页“核对一句”：引文补足到所在整句（证据引文本身不变，高亮仍用原引文）
+  const fullSentence = (txt, q) => {
+    const i = txt.indexOf(q); if (i < 0) return q;
+    let a = i; while (a > 0 && !'。！？；\n'.includes(txt[a - 1])) a--;
+    let b = i + q.length; while (b < txt.length && !'。！？；\n'.includes(txt[b])) b++;
+    if (b < txt.length && txt[b] !== '\n') b++;
+    return txt.slice(a, b).trim();
+  };
   const spotlight = {
     who: '刘备', rel: '字', text: plain(zi.o.t),
-    quote: ev0.quote, loc: ev0.loc, cn: p0.cn, n: p0.n,
+    quote: fullSentence(p0.text || '', ev0.quote), loc: ev0.loc, cn: p0.cn, n: p0.n,
     work: src0.name, edn: (src0.editions.find(x => x.id === p0.edn) || {}).name || '',
     support: ev0.support,
     entry: '#/person/' + liubei.uni,
@@ -527,7 +535,7 @@ function main() {
   const shell = JSON.parse(fs.readFileSync(path.join(DATA, 'shell.js'), 'utf8').replace(/^window\.SANGUO_SHELL=/, '').replace(/;\n$/, ''));
   const hit = shell.search.filter(s => (s.name + ' ' + s.alias.join(' ')).includes('玄德'));
   if (!hit.some(s => s.name === '刘备')) throw new Error('搜索索引找不到玄德');
-  if (D.entities.length !== 3696 || D.statements.length !== 6065 || D.passages.length !== 2318) throw new Error('全量条数不符');
+  if (D.entities.length !== 3712 || D.statements.length !== 6097 || D.passages.length !== 2318) throw new Error('全量条数不符');
   console.log('校验通过');
 }
 

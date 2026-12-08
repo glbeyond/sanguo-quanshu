@@ -933,6 +933,8 @@ exec(open(os.path.join(HERE, "yy79_entries.py"), encoding="utf8").read())
 # ===================== 第八十回 =====================
 CH = 80
 exec(open(os.path.join(HERE, "yy80_entries.py"), encoding="utf8").read())
+# ===================== 归属 / 势力修补（数据更新，版本仍为 v0.6） =====================
+exec(open(os.path.join(HERE, "yy_affil_entries.py"), encoding="utf8").read())
 CH = 1
 
 D_OUT = {"meta": {"title": "三国全书", "version": "v0.6 · 《三国演义》第一至八十回", "demo": False,

@@ -18,11 +18,43 @@ function personAliases(per, zi) {
   return all.filter(a => !zi.some(f => (f.o.t||'').includes(a)));
 }
 function personZi(per) { const ids = per.map(e => e.id); return D.statements.filter(s => ids.includes(s.s) && s.rel === '字'); }
-function personAffil(uni, name) {  // 归属：只用已收录回目中的履历记录（势力 / 人物），按原文先后
-  const out = [];
-  D.careers.filter(r => r.who === uni).sort((a,b) => storyPos(a) - storyPos(b)).forEach(r => {
+let LORD_FORCE = null;
+function lordForceMap() {
+  if (LORD_FORCE) return LORD_FORCE;
+  // 主公本人与其领导的势力视为同一归属（临时联盟不计），以免“吕布 → 吕布集团”这类重复
+  const lordForce = {};
+  D.statements.forEach(s => {
+    if (s.rel !== '领导者' || !s.o) return;
+    const f = byId[s.s]; if (!f || f.type !== 'force' || /^临时联盟/.test((f.f || {})['类型'] || '')) return;
+    const re = /\[\[(UNI-[A-Z0-9-]+)\|/g; let m;   // 领导者陈述中链接到的每位首领（如东吴：孙策、孙权）
+    while ((m = re.exec(s.o.t || ''))) (lordForce[m[1]] = lordForce[m[1]] || []).push(s.s);
+  });
+  // 同一人领导多个势力时，取履历成员最多者（如曹操：曹操集团而非青州兵）
+  const memCount = id => D.careers.filter(r => (r.target || '').indexOf('[[' + id + '|') >= 0).length;
+  Object.keys(lordForce).forEach(k => { lordForce[k] = lordForce[k].map(id => [id, memCount(id)]).sort((a, b) => b[1] - a[1])[0][0]; });
+  return (LORD_FORCE = lordForce);
+}
+function personAffil(uni, name) {  // 归属：履历记录（势力 / 主公）+ “上级”“党羽”陈述，按原文先后合并，连续重复只记一次
+  const AFFIL_REL = { '上级': 1, '党羽': 1 };
+  // 自己领头的队伍不算“归属”：名称含本人名字，或本人是该势力“领导者”陈述所指之人
+  const led = new Set(D.statements.filter(s => s.rel === '领导者' && s.o && s.o.ref === uni && byId[s.s] && byId[s.s].type === 'force').map(s => s.s));
+  const lordForce = lordForceMap();
+  const items = [];
+  D.careers.filter(r => r.who === uni).forEach(r => {
     const m = /\[\[((?:FOR|UNI)-[A-Z0-9-]+)\|([^\]]+)\]\]/.exec(r.target); if (!m) return;
-    const n = nameOf(m[1]); if (n.includes(name)) return;  // 自己领头的队伍不算“归属”
+    items.push({ id: m[1], k: storyPos(r) });
+  });
+  D.statements.forEach(s => {
+    if (!AFFIL_REL[s.rel] || !s.o || !s.o.ref || !/^UNI-/.test(s.o.ref)) return;
+    const sub = byId[s.s]; if (!sub || !sub.uni) return;
+    if (s.rel === '上级' && sub.uni === uni && s.o.ref !== uni) items.push({ id: s.o.ref, k: storyPos(s) });   // 本人 —上级→ 某人
+    if (s.rel === '党羽' && s.o.ref === uni && sub.uni !== uni) items.push({ id: sub.uni, k: storyPos(s) });   // 首领 —党羽→ 本人
+  });
+  const out = [];
+  items.sort((a, b) => a.k - b.k).forEach(x => {
+    const id = lordForce[x.id] || x.id;
+    if (led.has(id) || id === uni) return;
+    const n = nameOf(id); if (n.includes(name)) return;
     if (out[out.length-1] !== n) out.push(n);
   });
   return out;
