@@ -1057,6 +1057,9 @@ exec(open(os.path.join(HERE, "yy119_entries.py"), encoding="utf8").read())
 # ===================== 第一百二十回 =====================
 CH = 120
 exec(open(os.path.join(HERE, "yy120_entries.py"), encoding="utf8").read())
+# ===================== 第一百零一至一百二十回争议裁定（数据更新） =====================
+CH = 120
+exec(open(os.path.join(HERE, "yy_rulings101_entries.py"), encoding="utf8").read())
 CH = 1
 
 D_OUT = {"meta": {"title": "三国全书", "version": "v0.6 · 《三国演义》第一至一百二十回", "demo": False,
