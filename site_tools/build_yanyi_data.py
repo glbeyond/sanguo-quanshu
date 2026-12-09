@@ -995,6 +995,8 @@ exec(open(os.path.join(HERE, "yy99_entries.py"), encoding="utf8").read())
 # ===================== 第一百回 =====================
 CH = 100
 exec(open(os.path.join(HERE, "yy100_entries.py"), encoding="utf8").read())
+# ===================== 第八十一至一百回争议裁定（数据更新） =====================
+exec(open(os.path.join(HERE, "yy_rulings81_entries.py"), encoding="utf8").read())
 CH = 1
 
 D_OUT = {"meta": {"title": "三国全书", "version": "v0.6 · 《三国演义》第一至一百回", "demo": False,
@@ -1011,6 +1013,7 @@ D_OUT["layers"] = [
  {"id": "L4", "name": "现代作品", "eg": "影视、动漫、插画、游戏设定", "sys": "艺术 / 游戏"},
  {"id": "L5", "name": "现代研究与整理", "eg": "论文、点校本、百科与网络文章、研究笔记", "sys": "研究（逐条再判体系）"}]
 D_OUT["systems"] = ["历史", "演义", "民间", "艺术", "游戏", "研究"]
+D_OUT["redirects"] = REDIR   # 争议裁定中并入他处的词条编号 → 保留词条的编号
 D_OUT["statuses"] = {"知识": ["已知", "推定", "有争议", "史料不详", "尚未整理"], "审核": ["待审", "通过", "退回", "存疑"]}
 D_OUT["types"] = [
  {"id": "person", "name": "人物", "prefix": "PER", "desc": "含历史、演义、民间、游戏等不同体系下的同一人物"},
@@ -1052,6 +1055,7 @@ for e in ENT:
 STM2 = []; SCNT = {}
 for s_ in STM:
     d = dict(s_); c = d.pop("ch"); SCNT[c] = SCNT.get(c, 0) + 1; d["id"] = "ST-YY%02d-%04d" % (c, SCNT[c])
+    if d.pop("_drop", False): continue   # 被裁定并入他处的陈述：占用编号但不输出，其余陈述编号不变
     d["s"] = KEY[s_["s"]]
     if d["o"]["ref"]: d["o"] = {"t": d["o"]["t"], "ref": idof(d["o"]["ref"])}
     d["sys"] = d.pop("sys", None) or "演义"; d["sg"] = None
