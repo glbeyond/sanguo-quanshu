@@ -928,6 +928,8 @@ async function route() {
   const seg = path.split('/').filter(Boolean).map(decodeURIComponent);
   const a = seg[0], b = seg[1];
   const isPop = popped; popped = false;
+  const RD = SH.redirects || {};   // 争议裁定后已并入他处的词条：旧地址跳到保留的词条
+  if (b && Object.prototype.hasOwnProperty.call(RD, b) && (a === 'person' || TYPE_ROUTE.indexOf(a) >= 0)) { location.replace('#/' + a + '/' + encodeURIComponent(RD[b]) + (parts[1] ? '?' + parts[1] : '')); return; }
   try {
     if (!a) viewHome();
     else if (a === 'person' && b) await viewPerson(b, my);
