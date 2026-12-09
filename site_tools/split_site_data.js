@@ -219,7 +219,7 @@ function finish(bag) {
   function putPos(r) {
     if (!r || !r.id) return;
     const k = storyPos(r);
-    if (k < 1e9) pos[r.id] = k;
+    if (k < 1e15) pos[r.id] = k;
   }
   ['statements', 'participations', 'careers', 'holdings', 'quantities'].forEach(k => bag[k].forEach(putPos));
   bag.entities.forEach(putPos);
@@ -532,11 +532,11 @@ function main() {
   const ch1 = JSON.parse(fs.readFileSync(path.join(DATA, 'text', 'ch01.json'), 'utf8'));
   const para = ch1.passages.find(p => p.id === 'TXT-YY01-P05');
   if (!para.text.includes(zi.ev[0].quote)) throw new Error('引文不在原文中');
-  if (lists.person.length !== 1061) throw new Error('人物条数 ' + lists.person.length);
+  if (lists.person.length !== 1356) throw new Error('人物条数 ' + lists.person.length);
   const shell = JSON.parse(fs.readFileSync(path.join(DATA, 'shell.js'), 'utf8').replace(/^window\.SANGUO_SHELL=/, '').replace(/;\n$/, ''));
   const hit = shell.search.filter(s => (s.name + ' ' + s.alias.join(' ')).includes('玄德'));
   if (!hit.some(s => s.name === '刘备')) throw new Error('搜索索引找不到玄德');
-  if (D.entities.length !== 4415 || D.statements.length !== 6758 || D.passages.length !== 2775) throw new Error('全量条数不符');
+  if (D.entities.length !== 5311 || D.statements.length !== 7799 || D.passages.length !== 3222) throw new Error('全量条数不符');
   console.log('校验通过');
 }
 

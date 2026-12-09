@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# 《三国演义》第一至一百回 → site/data/sample.json + sample.js
-# 数据只来自 source/yanyi_ch1.txt ～ yanyi_ch100.txt 的中文原文；第二至一百回条目分别在 yy02_entries.py ～ yy100_entries.py（第八十一回起在归属修补之后执行）；每条陈述的引文都做“逐字子串”校验，校验不过就报错。
+# 《三国演义》第一至一百二十回 → site/data/sample.json + sample.js
+# 数据只来自 source/yanyi_ch1.txt ～ yanyi_ch120.txt 的中文原文；第二至一百二十回条目分别在 yy02_entries.py ～ yy120_entries.py（第八十一回起在归属修补之后执行，第一百零一回起在第八十一至一百回争议裁定之后执行）；每条陈述的引文都做“逐字子串”校验，校验不过就报错。
 import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRCF = lambda c: os.path.join(HERE, "..", "source", "yanyi_ch%d.txt" % c)
@@ -9,7 +9,7 @@ os.makedirs(OUT, exist_ok=True)
 
 # ---------- 读原文 ----------
 CHAPS = {}
-for c in range(1, 101):
+for c in range(1, 121):
     raw = open(SRCF(c), encoding="utf8").read()
     blocks = [b for b in re.split(r"\n\s*\n", raw) if b.startswith("¶")]
     ps = []
@@ -18,8 +18,8 @@ for c in range(1, 101):
         assert head == "¶%d" % (len(ps) + 1), head
         ps.append(body.strip())
     CHAPS[c] = ps
-assert len(CHAPS[1]) == 18 and len(CHAPS[2]) == 22 and len(CHAPS[3]) == 20 and len(CHAPS[4]) == 29 and len(CHAPS[5]) == 33 and len(CHAPS[6]) == 16 and len(CHAPS[7]) == 18 and len(CHAPS[8]) == 20 and len(CHAPS[9]) == 24 and len(CHAPS[10]) == 19 and len(CHAPS[11]) == 27 and len(CHAPS[12]) == 26 and len(CHAPS[13]) == 35 and len(CHAPS[14]) == 42 and len(CHAPS[15]) == 47 and len(CHAPS[16]) == 47 and len(CHAPS[17]) == 29 and len(CHAPS[18]) == 28 and len(CHAPS[19]) == 49 and len(CHAPS[20]) == 24 and len(CHAPS[21]) == 31 and len(CHAPS[22]) == 33 and len(CHAPS[23]) == 31 and len(CHAPS[24]) == 19 and len(CHAPS[25]) == 31 and len(CHAPS[26]) == 27 and len(CHAPS[27]) == 16 and len(CHAPS[28]) == 36 and len(CHAPS[29]) == 35 and len(CHAPS[30]) == 36 and len(CHAPS[31]) == 33 and len(CHAPS[32]) == 34 and len(CHAPS[33]) == 40 and len(CHAPS[34]) == 31 and len(CHAPS[35]) == 26 and len(CHAPS[36]) == 27 and len(CHAPS[37]) == 32 and len(CHAPS[38]) == 33 and len(CHAPS[39]) == 32 and len(CHAPS[40]) == 34 and len(CHAPS[41]) == 47 and len(CHAPS[42]) == 30 and len(CHAPS[43]) == 30 and len(CHAPS[44]) == 29 and len(CHAPS[45]) == 36 and len(CHAPS[46]) == 26 and len(CHAPS[47]) == 27 and len(CHAPS[48]) == 23 and len(CHAPS[49]) == 33 and len(CHAPS[50]) == 28 and len(CHAPS[51]) == 31 and len(CHAPS[52]) == 24 and len(CHAPS[53]) == 31 and len(CHAPS[54]) == 37 and len(CHAPS[55]) == 21 and len(CHAPS[56]) == 22 and len(CHAPS[57]) == 38 and len(CHAPS[58]) == 26 and len(CHAPS[59]) == 26 and len(CHAPS[60]) == 38 and len(CHAPS[61]) == 37 and len(CHAPS[62]) == 33 and len(CHAPS[63]) == 29 and len(CHAPS[64]) == 30 and len(CHAPS[65]) == 27 and len(CHAPS[66]) == 32 and len(CHAPS[67]) == 37 and len(CHAPS[68]) == 28 and len(CHAPS[69]) == 28 and len(CHAPS[70]) == 25 and len(CHAPS[71]) == 24 and len(CHAPS[72]) == 19 and len(CHAPS[73]) == 27 and len(CHAPS[74]) == 19 and len(CHAPS[75]) == 18 and len(CHAPS[76]) == 21 and len(CHAPS[77]) == 22 and len(CHAPS[78]) == 20 and len(CHAPS[79]) == 24 and len(CHAPS[80]) == 25 and len(CHAPS[81]) == 18 and len(CHAPS[82]) == 17 and len(CHAPS[83]) == 25 and len(CHAPS[84]) == 28 and len(CHAPS[85]) == 23 and len(CHAPS[86]) == 21 and len(CHAPS[87]) == 23 and len(CHAPS[88]) == 23 and len(CHAPS[89]) == 26 and len(CHAPS[90]) == 25 and len(CHAPS[91]) == 27 and len(CHAPS[92]) == 21 and len(CHAPS[93]) == 18 and len(CHAPS[94]) == 19 and len(CHAPS[95]) == 21 and len(CHAPS[96]) == 19 and len(CHAPS[97]) == 26 and len(CHAPS[98]) == 25 and len(CHAPS[99]) == 30 and len(CHAPS[100]) == 22
-CN = {1: "第一回", 2: "第二回", 3: "第三回", 4: "第四回", 5: "第五回", 6: "第六回", 7: "第七回", 8: "第八回", 9: "第九回", 10: "第十回", 11: "第十一回", 12: "第十二回", 13: "第十三回", 14: "第十四回", 15: "第十五回", 16: "第十六回", 17: "第十七回", 18: "第十八回", 19: "第十九回", 20: "第二十回", 21: "第二十一回", 22: "第二十二回", 23: "第二十三回", 24: "第二十四回", 25: "第二十五回", 26: "第二十六回", 27: "第二十七回", 28: "第二十八回", 29: "第二十九回", 30: "第三十回", 31: "第三十一回", 32: "第三十二回", 33: "第三十三回", 34: "第三十四回", 35: "第三十五回", 36: "第三十六回", 37: "第三十七回", 38: "第三十八回", 39: "第三十九回", 40: "第四十回", 41: "第四十一回", 42: "第四十二回", 43: "第四十三回", 44: "第四十四回", 45: "第四十五回", 46: "第四十六回", 47: "第四十七回", 48: "第四十八回", 49: "第四十九回", 50: "第五十回", 51: "第五十一回", 52: "第五十二回", 53: "第五十三回", 54: "第五十四回", 55: "第五十五回", 56: "第五十六回", 57: "第五十七回", 58: "第五十八回", 59: "第五十九回", 60: "第六十回", 61: "第六十一回", 62: "第六十二回", 63: "第六十三回", 64: "第六十四回", 65: "第六十五回", 66: "第六十六回", 67: "第六十七回", 68: "第六十八回", 69: "第六十九回", 70: "第七十回", 71: "第七十一回", 72: "第七十二回", 73: "第七十三回", 74: "第七十四回", 75: "第七十五回", 76: "第七十六回", 77: "第七十七回", 78: "第七十八回", 79: "第七十九回", 80: "第八十回", 81: "第八十一回", 82: "第八十二回", 83: "第八十三回", 84: "第八十四回", 85: "第八十五回", 86: "第八十六回", 87: "第八十七回", 88: "第八十八回", 89: "第八十九回", 90: "第九十回", 91: "第九十一回", 92: "第九十二回", 93: "第九十三回", 94: "第九十四回", 95: "第九十五回", 96: "第九十六回", 97: "第九十七回", 98: "第九十八回", 99: "第九十九回", 100: "第一百回"}
+assert len(CHAPS[1]) == 18 and len(CHAPS[2]) == 22 and len(CHAPS[3]) == 20 and len(CHAPS[4]) == 29 and len(CHAPS[5]) == 33 and len(CHAPS[6]) == 16 and len(CHAPS[7]) == 18 and len(CHAPS[8]) == 20 and len(CHAPS[9]) == 24 and len(CHAPS[10]) == 19 and len(CHAPS[11]) == 27 and len(CHAPS[12]) == 26 and len(CHAPS[13]) == 35 and len(CHAPS[14]) == 42 and len(CHAPS[15]) == 47 and len(CHAPS[16]) == 47 and len(CHAPS[17]) == 29 and len(CHAPS[18]) == 28 and len(CHAPS[19]) == 49 and len(CHAPS[20]) == 24 and len(CHAPS[21]) == 31 and len(CHAPS[22]) == 33 and len(CHAPS[23]) == 31 and len(CHAPS[24]) == 19 and len(CHAPS[25]) == 31 and len(CHAPS[26]) == 27 and len(CHAPS[27]) == 16 and len(CHAPS[28]) == 36 and len(CHAPS[29]) == 35 and len(CHAPS[30]) == 36 and len(CHAPS[31]) == 33 and len(CHAPS[32]) == 34 and len(CHAPS[33]) == 40 and len(CHAPS[34]) == 31 and len(CHAPS[35]) == 26 and len(CHAPS[36]) == 27 and len(CHAPS[37]) == 32 and len(CHAPS[38]) == 33 and len(CHAPS[39]) == 32 and len(CHAPS[40]) == 34 and len(CHAPS[41]) == 47 and len(CHAPS[42]) == 30 and len(CHAPS[43]) == 30 and len(CHAPS[44]) == 29 and len(CHAPS[45]) == 36 and len(CHAPS[46]) == 26 and len(CHAPS[47]) == 27 and len(CHAPS[48]) == 23 and len(CHAPS[49]) == 33 and len(CHAPS[50]) == 28 and len(CHAPS[51]) == 31 and len(CHAPS[52]) == 24 and len(CHAPS[53]) == 31 and len(CHAPS[54]) == 37 and len(CHAPS[55]) == 21 and len(CHAPS[56]) == 22 and len(CHAPS[57]) == 38 and len(CHAPS[58]) == 26 and len(CHAPS[59]) == 26 and len(CHAPS[60]) == 38 and len(CHAPS[61]) == 37 and len(CHAPS[62]) == 33 and len(CHAPS[63]) == 29 and len(CHAPS[64]) == 30 and len(CHAPS[65]) == 27 and len(CHAPS[66]) == 32 and len(CHAPS[67]) == 37 and len(CHAPS[68]) == 28 and len(CHAPS[69]) == 28 and len(CHAPS[70]) == 25 and len(CHAPS[71]) == 24 and len(CHAPS[72]) == 19 and len(CHAPS[73]) == 27 and len(CHAPS[74]) == 19 and len(CHAPS[75]) == 18 and len(CHAPS[76]) == 21 and len(CHAPS[77]) == 22 and len(CHAPS[78]) == 20 and len(CHAPS[79]) == 24 and len(CHAPS[80]) == 25 and len(CHAPS[81]) == 18 and len(CHAPS[82]) == 17 and len(CHAPS[83]) == 25 and len(CHAPS[84]) == 28 and len(CHAPS[85]) == 23 and len(CHAPS[86]) == 21 and len(CHAPS[87]) == 23 and len(CHAPS[88]) == 23 and len(CHAPS[89]) == 26 and len(CHAPS[90]) == 25 and len(CHAPS[91]) == 27 and len(CHAPS[92]) == 21 and len(CHAPS[93]) == 18 and len(CHAPS[94]) == 19 and len(CHAPS[95]) == 21 and len(CHAPS[96]) == 19 and len(CHAPS[97]) == 26 and len(CHAPS[98]) == 25 and len(CHAPS[99]) == 30 and len(CHAPS[100]) == 22 and len(CHAPS[101]) == 26 and len(CHAPS[102]) == 31 and len(CHAPS[103]) == 28 and len(CHAPS[104]) == 22 and len(CHAPS[105]) == 28 and len(CHAPS[106]) == 18 and len(CHAPS[107]) == 25 and len(CHAPS[108]) == 21 and len(CHAPS[109]) == 21 and len(CHAPS[110]) == 18 and len(CHAPS[111]) == 14 and len(CHAPS[112]) == 21 and len(CHAPS[113]) == 17 and len(CHAPS[114]) == 22 and len(CHAPS[115]) == 16 and len(CHAPS[116]) == 16 and len(CHAPS[117]) == 22 and len(CHAPS[118]) == 22 and len(CHAPS[119]) == 25 and len(CHAPS[120]) == 34
+CN = {1: "第一回", 2: "第二回", 3: "第三回", 4: "第四回", 5: "第五回", 6: "第六回", 7: "第七回", 8: "第八回", 9: "第九回", 10: "第十回", 11: "第十一回", 12: "第十二回", 13: "第十三回", 14: "第十四回", 15: "第十五回", 16: "第十六回", 17: "第十七回", 18: "第十八回", 19: "第十九回", 20: "第二十回", 21: "第二十一回", 22: "第二十二回", 23: "第二十三回", 24: "第二十四回", 25: "第二十五回", 26: "第二十六回", 27: "第二十七回", 28: "第二十八回", 29: "第二十九回", 30: "第三十回", 31: "第三十一回", 32: "第三十二回", 33: "第三十三回", 34: "第三十四回", 35: "第三十五回", 36: "第三十六回", 37: "第三十七回", 38: "第三十八回", 39: "第三十九回", 40: "第四十回", 41: "第四十一回", 42: "第四十二回", 43: "第四十三回", 44: "第四十四回", 45: "第四十五回", 46: "第四十六回", 47: "第四十七回", 48: "第四十八回", 49: "第四十九回", 50: "第五十回", 51: "第五十一回", 52: "第五十二回", 53: "第五十三回", 54: "第五十四回", 55: "第五十五回", 56: "第五十六回", 57: "第五十七回", 58: "第五十八回", 59: "第五十九回", 60: "第六十回", 61: "第六十一回", 62: "第六十二回", 63: "第六十三回", 64: "第六十四回", 65: "第六十五回", 66: "第六十六回", 67: "第六十七回", 68: "第六十八回", 69: "第六十九回", 70: "第七十回", 71: "第七十一回", 72: "第七十二回", 73: "第七十三回", 74: "第七十四回", 75: "第七十五回", 76: "第七十六回", 77: "第七十七回", 78: "第七十八回", 79: "第七十九回", 80: "第八十回", 81: "第八十一回", 82: "第八十二回", 83: "第八十三回", 84: "第八十四回", 85: "第八十五回", 86: "第八十六回", 87: "第八十七回", 88: "第八十八回", 89: "第八十九回", 90: "第九十回", 91: "第九十一回", 92: "第九十二回", 93: "第九十三回", 94: "第九十四回", 95: "第九十五回", 96: "第九十六回", 97: "第九十七回", 98: "第九十八回", 99: "第九十九回", 100: "第一百回", 101: "第一百零一回", 102: "第一百零二回", 103: "第一百零三回", 104: "第一百零四回", 105: "第一百零五回", 106: "第一百零六回", 107: "第一百零七回", 108: "第一百零八回", 109: "第一百零九回", 110: "第一百一十回", 111: "第一百一十一回", 112: "第一百一十二回", 113: "第一百一十三回", 114: "第一百一十四回", 115: "第一百一十五回", 116: "第一百一十六回", 117: "第一百一十七回", 118: "第一百一十八回", 119: "第一百一十九回", 120: "第一百二十回"}
 CH = 1          # 当前正在录入的回目；第二至四回部分开始前分别改为 2、3、4
 NP = len(CHAPS[1])
 def P(n, ch=None): return CHAPS[ch or CH][n - 1]
@@ -34,8 +34,8 @@ def EVS(ev):  # ev: (n,quote) / (回,n,quote) 或其列表
     return [Q(x[1], x[2], ch=x[0]) if len(x) == 3 else Q(x[0], x[1]) for x in ev]
 
 SRC_ID = "SRC-YY01-0001"
-SRC_IDS = {1: "SRC-YY01-0001", 2: "SRC-YY02-0001", 3: "SRC-YY03-0001", 4: "SRC-YY04-0001", 5: "SRC-YY05-0001", 6: "SRC-YY06-0001", 7: "SRC-YY07-0001", 8: "SRC-YY08-0001", 9: "SRC-YY09-0001", 10: "SRC-YY10-0001", 11: "SRC-YY11-0001", 12: "SRC-YY12-0001", 13: "SRC-YY13-0001", 14: "SRC-YY14-0001", 15: "SRC-YY15-0001", 16: "SRC-YY16-0001", 17: "SRC-YY17-0001", 18: "SRC-YY18-0001", 19: "SRC-YY19-0001", 20: "SRC-YY20-0001", 21: "SRC-YY21-0001", 22: "SRC-YY22-0001", 23: "SRC-YY23-0001", 24: "SRC-YY24-0001", 25: "SRC-YY25-0001", 26: "SRC-YY26-0001", 27: "SRC-YY27-0001", 28: "SRC-YY28-0001", 29: "SRC-YY29-0001", 30: "SRC-YY30-0001", 31: "SRC-YY31-0001", 32: "SRC-YY32-0001", 33: "SRC-YY33-0001", 34: "SRC-YY34-0001", 35: "SRC-YY35-0001", 36: "SRC-YY36-0001", 37: "SRC-YY37-0001", 38: "SRC-YY38-0001", 39: "SRC-YY39-0001", 40: "SRC-YY40-0001", 41: "SRC-YY41-0001", 42: "SRC-YY42-0001", 43: "SRC-YY43-0001", 44: "SRC-YY44-0001", 45: "SRC-YY45-0001", 46: "SRC-YY46-0001", 47: "SRC-YY47-0001", 48: "SRC-YY48-0001", 49: "SRC-YY49-0001", 50: "SRC-YY50-0001", 51: "SRC-YY51-0001", 52: "SRC-YY52-0001", 53: "SRC-YY53-0001", 54: "SRC-YY54-0001", 55: "SRC-YY55-0001", 56: "SRC-YY56-0001", 57: "SRC-YY57-0001", 58: "SRC-YY58-0001", 59: "SRC-YY59-0001", 60: "SRC-YY60-0001", 61: "SRC-YY61-0001", 62: "SRC-YY62-0001", 63: "SRC-YY63-0001", 64: "SRC-YY64-0001", 65: "SRC-YY65-0001", 66: "SRC-YY66-0001", 67: "SRC-YY67-0001", 68: "SRC-YY68-0001", 69: "SRC-YY69-0001", 70: "SRC-YY70-0001", 71: "SRC-YY71-0001", 72: "SRC-YY72-0001", 73: "SRC-YY73-0001", 74: "SRC-YY74-0001", 75: "SRC-YY75-0001", 76: "SRC-YY76-0001", 77: "SRC-YY77-0001", 78: "SRC-YY78-0001", 79: "SRC-YY79-0001", 80: "SRC-YY80-0001", 81: "SRC-YY81-0001", 82: "SRC-YY82-0001", 83: "SRC-YY83-0001", 84: "SRC-YY84-0001", 85: "SRC-YY85-0001", 86: "SRC-YY86-0001", 87: "SRC-YY87-0001", 88: "SRC-YY88-0001", 89: "SRC-YY89-0001", 90: "SRC-YY90-0001", 91: "SRC-YY91-0001", 92: "SRC-YY92-0001", 93: "SRC-YY93-0001", 94: "SRC-YY94-0001", 95: "SRC-YY95-0001", 96: "SRC-YY96-0001", 97: "SRC-YY97-0001", 98: "SRC-YY98-0001", 99: "SRC-YY99-0001", 100: "SRC-YY100-0001"}
-BATS = {1: "BAT-YY01-A", 2: "BAT-YY02-A", 3: "BAT-YY03-A", 4: "BAT-YY04-A", 5: "BAT-YY05-A", 6: "BAT-YY06-A", 7: "BAT-YY07-A", 8: "BAT-YY08-A", 9: "BAT-YY09-A", 10: "BAT-YY10-A", 11: "BAT-YY11-A", 12: "BAT-YY12-A", 13: "BAT-YY13-A", 14: "BAT-YY14-A", 15: "BAT-YY15-A", 16: "BAT-YY16-A", 17: "BAT-YY17-A", 18: "BAT-YY18-A", 19: "BAT-YY19-A", 20: "BAT-YY20-A", 21: "BAT-YY21-A", 22: "BAT-YY22-A", 23: "BAT-YY23-A", 24: "BAT-YY24-A", 25: "BAT-YY25-A", 26: "BAT-YY26-A", 27: "BAT-YY27-A", 28: "BAT-YY28-A", 29: "BAT-YY29-A", 30: "BAT-YY30-A", 31: "BAT-YY31-A", 32: "BAT-YY32-A", 33: "BAT-YY33-A", 34: "BAT-YY34-A", 35: "BAT-YY35-A", 36: "BAT-YY36-A", 37: "BAT-YY37-A", 38: "BAT-YY38-A", 39: "BAT-YY39-A", 40: "BAT-YY40-A", 41: "BAT-YY41-A", 42: "BAT-YY42-A", 43: "BAT-YY43-A", 44: "BAT-YY44-A", 45: "BAT-YY45-A", 46: "BAT-YY46-A", 47: "BAT-YY47-A", 48: "BAT-YY48-A", 49: "BAT-YY49-A", 50: "BAT-YY50-A", 51: "BAT-YY51-A", 52: "BAT-YY52-A", 53: "BAT-YY53-A", 54: "BAT-YY54-A", 55: "BAT-YY55-A", 56: "BAT-YY56-A", 57: "BAT-YY57-A", 58: "BAT-YY58-A", 59: "BAT-YY59-A", 60: "BAT-YY60-A", 61: "BAT-YY61-A", 62: "BAT-YY62-A", 63: "BAT-YY63-A", 64: "BAT-YY64-A", 65: "BAT-YY65-A", 66: "BAT-YY66-A", 67: "BAT-YY67-A", 68: "BAT-YY68-A", 69: "BAT-YY69-A", 70: "BAT-YY70-A", 71: "BAT-YY71-A", 72: "BAT-YY72-A", 73: "BAT-YY73-A", 74: "BAT-YY74-A", 75: "BAT-YY75-A", 76: "BAT-YY76-A", 77: "BAT-YY77-A", 78: "BAT-YY78-A", 79: "BAT-YY79-A", 80: "BAT-YY80-A", 81: "BAT-YY81-A", 82: "BAT-YY82-A", 83: "BAT-YY83-A", 84: "BAT-YY84-A", 85: "BAT-YY85-A", 86: "BAT-YY86-A", 87: "BAT-YY87-A", 88: "BAT-YY88-A", 89: "BAT-YY89-A", 90: "BAT-YY90-A", 91: "BAT-YY91-A", 92: "BAT-YY92-A", 93: "BAT-YY93-A", 94: "BAT-YY94-A", 95: "BAT-YY95-A", 96: "BAT-YY96-A", 97: "BAT-YY97-A", 98: "BAT-YY98-A", 99: "BAT-YY99-A", 100: "BAT-YY100-A"}
+SRC_IDS = {1: "SRC-YY01-0001", 2: "SRC-YY02-0001", 3: "SRC-YY03-0001", 4: "SRC-YY04-0001", 5: "SRC-YY05-0001", 6: "SRC-YY06-0001", 7: "SRC-YY07-0001", 8: "SRC-YY08-0001", 9: "SRC-YY09-0001", 10: "SRC-YY10-0001", 11: "SRC-YY11-0001", 12: "SRC-YY12-0001", 13: "SRC-YY13-0001", 14: "SRC-YY14-0001", 15: "SRC-YY15-0001", 16: "SRC-YY16-0001", 17: "SRC-YY17-0001", 18: "SRC-YY18-0001", 19: "SRC-YY19-0001", 20: "SRC-YY20-0001", 21: "SRC-YY21-0001", 22: "SRC-YY22-0001", 23: "SRC-YY23-0001", 24: "SRC-YY24-0001", 25: "SRC-YY25-0001", 26: "SRC-YY26-0001", 27: "SRC-YY27-0001", 28: "SRC-YY28-0001", 29: "SRC-YY29-0001", 30: "SRC-YY30-0001", 31: "SRC-YY31-0001", 32: "SRC-YY32-0001", 33: "SRC-YY33-0001", 34: "SRC-YY34-0001", 35: "SRC-YY35-0001", 36: "SRC-YY36-0001", 37: "SRC-YY37-0001", 38: "SRC-YY38-0001", 39: "SRC-YY39-0001", 40: "SRC-YY40-0001", 41: "SRC-YY41-0001", 42: "SRC-YY42-0001", 43: "SRC-YY43-0001", 44: "SRC-YY44-0001", 45: "SRC-YY45-0001", 46: "SRC-YY46-0001", 47: "SRC-YY47-0001", 48: "SRC-YY48-0001", 49: "SRC-YY49-0001", 50: "SRC-YY50-0001", 51: "SRC-YY51-0001", 52: "SRC-YY52-0001", 53: "SRC-YY53-0001", 54: "SRC-YY54-0001", 55: "SRC-YY55-0001", 56: "SRC-YY56-0001", 57: "SRC-YY57-0001", 58: "SRC-YY58-0001", 59: "SRC-YY59-0001", 60: "SRC-YY60-0001", 61: "SRC-YY61-0001", 62: "SRC-YY62-0001", 63: "SRC-YY63-0001", 64: "SRC-YY64-0001", 65: "SRC-YY65-0001", 66: "SRC-YY66-0001", 67: "SRC-YY67-0001", 68: "SRC-YY68-0001", 69: "SRC-YY69-0001", 70: "SRC-YY70-0001", 71: "SRC-YY71-0001", 72: "SRC-YY72-0001", 73: "SRC-YY73-0001", 74: "SRC-YY74-0001", 75: "SRC-YY75-0001", 76: "SRC-YY76-0001", 77: "SRC-YY77-0001", 78: "SRC-YY78-0001", 79: "SRC-YY79-0001", 80: "SRC-YY80-0001", 81: "SRC-YY81-0001", 82: "SRC-YY82-0001", 83: "SRC-YY83-0001", 84: "SRC-YY84-0001", 85: "SRC-YY85-0001", 86: "SRC-YY86-0001", 87: "SRC-YY87-0001", 88: "SRC-YY88-0001", 89: "SRC-YY89-0001", 90: "SRC-YY90-0001", 91: "SRC-YY91-0001", 92: "SRC-YY92-0001", 93: "SRC-YY93-0001", 94: "SRC-YY94-0001", 95: "SRC-YY95-0001", 96: "SRC-YY96-0001", 97: "SRC-YY97-0001", 98: "SRC-YY98-0001", 99: "SRC-YY99-0001", 100: "SRC-YY100-0001", 101: "SRC-YY101-0001", 102: "SRC-YY102-0001", 103: "SRC-YY103-0001", 104: "SRC-YY104-0001", 105: "SRC-YY105-0001", 106: "SRC-YY106-0001", 107: "SRC-YY107-0001", 108: "SRC-YY108-0001", 109: "SRC-YY109-0001", 110: "SRC-YY110-0001", 111: "SRC-YY111-0001", 112: "SRC-YY112-0001", 113: "SRC-YY113-0001", 114: "SRC-YY114-0001", 115: "SRC-YY115-0001", 116: "SRC-YY116-0001", 117: "SRC-YY117-0001", 118: "SRC-YY118-0001", 119: "SRC-YY119-0001", 120: "SRC-YY120-0001"}
+BATS = {1: "BAT-YY01-A", 2: "BAT-YY02-A", 3: "BAT-YY03-A", 4: "BAT-YY04-A", 5: "BAT-YY05-A", 6: "BAT-YY06-A", 7: "BAT-YY07-A", 8: "BAT-YY08-A", 9: "BAT-YY09-A", 10: "BAT-YY10-A", 11: "BAT-YY11-A", 12: "BAT-YY12-A", 13: "BAT-YY13-A", 14: "BAT-YY14-A", 15: "BAT-YY15-A", 16: "BAT-YY16-A", 17: "BAT-YY17-A", 18: "BAT-YY18-A", 19: "BAT-YY19-A", 20: "BAT-YY20-A", 21: "BAT-YY21-A", 22: "BAT-YY22-A", 23: "BAT-YY23-A", 24: "BAT-YY24-A", 25: "BAT-YY25-A", 26: "BAT-YY26-A", 27: "BAT-YY27-A", 28: "BAT-YY28-A", 29: "BAT-YY29-A", 30: "BAT-YY30-A", 31: "BAT-YY31-A", 32: "BAT-YY32-A", 33: "BAT-YY33-A", 34: "BAT-YY34-A", 35: "BAT-YY35-A", 36: "BAT-YY36-A", 37: "BAT-YY37-A", 38: "BAT-YY38-A", 39: "BAT-YY39-A", 40: "BAT-YY40-A", 41: "BAT-YY41-A", 42: "BAT-YY42-A", 43: "BAT-YY43-A", 44: "BAT-YY44-A", 45: "BAT-YY45-A", 46: "BAT-YY46-A", 47: "BAT-YY47-A", 48: "BAT-YY48-A", 49: "BAT-YY49-A", 50: "BAT-YY50-A", 51: "BAT-YY51-A", 52: "BAT-YY52-A", 53: "BAT-YY53-A", 54: "BAT-YY54-A", 55: "BAT-YY55-A", 56: "BAT-YY56-A", 57: "BAT-YY57-A", 58: "BAT-YY58-A", 59: "BAT-YY59-A", 60: "BAT-YY60-A", 61: "BAT-YY61-A", 62: "BAT-YY62-A", 63: "BAT-YY63-A", 64: "BAT-YY64-A", 65: "BAT-YY65-A", 66: "BAT-YY66-A", 67: "BAT-YY67-A", 68: "BAT-YY68-A", 69: "BAT-YY69-A", 70: "BAT-YY70-A", 71: "BAT-YY71-A", 72: "BAT-YY72-A", 73: "BAT-YY73-A", 74: "BAT-YY74-A", 75: "BAT-YY75-A", 76: "BAT-YY76-A", 77: "BAT-YY77-A", 78: "BAT-YY78-A", 79: "BAT-YY79-A", 80: "BAT-YY80-A", 81: "BAT-YY81-A", 82: "BAT-YY82-A", 83: "BAT-YY83-A", 84: "BAT-YY84-A", 85: "BAT-YY85-A", 86: "BAT-YY86-A", 87: "BAT-YY87-A", 88: "BAT-YY88-A", 89: "BAT-YY89-A", 90: "BAT-YY90-A", 91: "BAT-YY91-A", 92: "BAT-YY92-A", 93: "BAT-YY93-A", 94: "BAT-YY94-A", 95: "BAT-YY95-A", 96: "BAT-YY96-A", 97: "BAT-YY97-A", 98: "BAT-YY98-A", 99: "BAT-YY99-A", 100: "BAT-YY100-A", 101: "BAT-YY101-A", 102: "BAT-YY102-A", 103: "BAT-YY103-A", 104: "BAT-YY104-A", 105: "BAT-YY105-A", 106: "BAT-YY106-A", 107: "BAT-YY107-A", 108: "BAT-YY108-A", 109: "BAT-YY109-A", 110: "BAT-YY110-A", 111: "BAT-YY111-A", 112: "BAT-YY112-A", 113: "BAT-YY113-A", 114: "BAT-YY114-A", 115: "BAT-YY115-A", 116: "BAT-YY116-A", 117: "BAT-YY117-A", 118: "BAT-YY118-A", 119: "BAT-YY119-A", 120: "BAT-YY120-A"}
 BAT = BATS[1]
 ENT, KEY, UNIOF = [], {}, {}
 CNT = {}
@@ -997,11 +997,71 @@ CH = 100
 exec(open(os.path.join(HERE, "yy100_entries.py"), encoding="utf8").read())
 # ===================== 第八十一至一百回争议裁定（数据更新） =====================
 exec(open(os.path.join(HERE, "yy_rulings81_entries.py"), encoding="utf8").read())
+# ===================== 第一百零一回 =====================
+CH = 101
+exec(open(os.path.join(HERE, "yy101_entries.py"), encoding="utf8").read())
+# ===================== 第一百零二回 =====================
+CH = 102
+exec(open(os.path.join(HERE, "yy102_entries.py"), encoding="utf8").read())
+# ===================== 第一百零三回 =====================
+CH = 103
+exec(open(os.path.join(HERE, "yy103_entries.py"), encoding="utf8").read())
+# ===================== 第一百零四回 =====================
+CH = 104
+exec(open(os.path.join(HERE, "yy104_entries.py"), encoding="utf8").read())
+# ===================== 第一百零五回 =====================
+CH = 105
+exec(open(os.path.join(HERE, "yy105_entries.py"), encoding="utf8").read())
+# ===================== 第一百零六回 =====================
+CH = 106
+exec(open(os.path.join(HERE, "yy106_entries.py"), encoding="utf8").read())
+# ===================== 第一百零七回 =====================
+CH = 107
+exec(open(os.path.join(HERE, "yy107_entries.py"), encoding="utf8").read())
+# ===================== 第一百零八回 =====================
+CH = 108
+exec(open(os.path.join(HERE, "yy108_entries.py"), encoding="utf8").read())
+# ===================== 第一百零九回 =====================
+CH = 109
+exec(open(os.path.join(HERE, "yy109_entries.py"), encoding="utf8").read())
+# ===================== 第一百一十回 =====================
+CH = 110
+exec(open(os.path.join(HERE, "yy110_entries.py"), encoding="utf8").read())
+# ===================== 第一百一十一回 =====================
+CH = 111
+exec(open(os.path.join(HERE, "yy111_entries.py"), encoding="utf8").read())
+# ===================== 第一百一十二回 =====================
+CH = 112
+exec(open(os.path.join(HERE, "yy112_entries.py"), encoding="utf8").read())
+# ===================== 第一百一十三回 =====================
+CH = 113
+exec(open(os.path.join(HERE, "yy113_entries.py"), encoding="utf8").read())
+# ===================== 第一百一十四回 =====================
+CH = 114
+exec(open(os.path.join(HERE, "yy114_entries.py"), encoding="utf8").read())
+# ===================== 第一百一十五回 =====================
+CH = 115
+exec(open(os.path.join(HERE, "yy115_entries.py"), encoding="utf8").read())
+# ===================== 第一百一十六回 =====================
+CH = 116
+exec(open(os.path.join(HERE, "yy116_entries.py"), encoding="utf8").read())
+# ===================== 第一百一十七回 =====================
+CH = 117
+exec(open(os.path.join(HERE, "yy117_entries.py"), encoding="utf8").read())
+# ===================== 第一百一十八回 =====================
+CH = 118
+exec(open(os.path.join(HERE, "yy118_entries.py"), encoding="utf8").read())
+# ===================== 第一百一十九回 =====================
+CH = 119
+exec(open(os.path.join(HERE, "yy119_entries.py"), encoding="utf8").read())
+# ===================== 第一百二十回 =====================
+CH = 120
+exec(open(os.path.join(HERE, "yy120_entries.py"), encoding="utf8").read())
 CH = 1
 
-D_OUT = {"meta": {"title": "三国全书", "version": "v0.6 · 《三国演义》第一至一百回", "demo": False,
-  "notice": "当前收录：《三国演义》第一至一百回（毛宗岗本），待人工核对。",
-  "dataset": "《三国演义》第一至一百回（毛宗岗本）", "paragraphs": len(PASSAGES), "chapters": [{"ch": c, "name": CN[c], "src": SRC_IDS[c], "paragraphs": len(CHAPS[c])} for c in range(1, 101)],
+D_OUT = {"meta": {"title": "三国全书", "version": "v0.6 · 《三国演义》第一至一百二十回", "demo": False,
+  "notice": "当前收录：《三国演义》第一至一百二十回（全书，毛宗岗本），待人工核对。",
+  "dataset": "《三国演义》第一至一百二十回（毛宗岗本）", "paragraphs": len(PASSAGES), "chapters": [{"ch": c, "name": CN[c], "src": SRC_IDS[c], "paragraphs": len(CHAPS[c])} for c in range(1, 121)],
   "schema": "对应《资料维度清单》与《通用资料录入模板》：10 种资料 + 5 种关系记录 + 来源层级 L1–L5 + 知识体系 + 出处 + 状态 + 同源标记 + 来源对照组",
   "featured": [[KEY["刘备"].replace("PER-","UNI-"), "刘备（人物）"], [KEY["桃园结义"], "桃园结义（事件）"], [KEY["黄巾起义"], "黄巾起义（战争）"], [KEY["大兴山之战"], "大兴山之战（战斗）"],
                [KEY["青龙偃月刀"], "青龙偃月刀（器物）"], [KEY["涿县"], "涿县（地点）"], [next(d["id"] for d in DISP if "丈八" in d["name"]), "丈八点钢矛异写（争议）"], [KEY["张飞怒鞭督邮"], "张飞怒鞭督邮（事件）"], [KEY["孙坚"].replace("PER-","UNI-"), "孙坚（人物）"], [KEY["董卓"].replace("PER-","UNI-"), "董卓（人物）"], [KEY["温明园议废立"], "温明园议废立（事件）"], [KEY["赤兔马"], "赤兔马（器物）"], [KEY["曹操行刺献刀"], "曹操行刺献刀（事件）"],
@@ -1270,6 +1330,46 @@ D_OUT.update({"entities": res(ALL_ENT), "statements": res(STM2), "participations
              {"id": BATS[99], "src": SRC_IDS[99], "layer": "L3", "system": "演义", "scope": "第九十九回全回 ¶1–¶%d" % len(CHAPS[99]), "date": "2026-12-08", "status": "待审",
               "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
              {"id": BATS[100], "src": SRC_IDS[100], "layer": "L3", "system": "演义", "scope": "第一百回全回 ¶1–¶%d" % len(CHAPS[100]), "date": "2026-12-08", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[101], "src": SRC_IDS[101], "layer": "L3", "system": "演义", "scope": "第一百零一回全回 ¶1–¶%d" % len(CHAPS[101]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[102], "src": SRC_IDS[102], "layer": "L3", "system": "演义", "scope": "第一百零二回全回 ¶1–¶%d" % len(CHAPS[102]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[103], "src": SRC_IDS[103], "layer": "L3", "system": "演义", "scope": "第一百零三回全回 ¶1–¶%d" % len(CHAPS[103]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[104], "src": SRC_IDS[104], "layer": "L3", "system": "演义", "scope": "第一百零四回全回 ¶1–¶%d" % len(CHAPS[104]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[105], "src": SRC_IDS[105], "layer": "L3", "system": "演义", "scope": "第一百零五回全回 ¶1–¶%d" % len(CHAPS[105]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[106], "src": SRC_IDS[106], "layer": "L3", "system": "演义", "scope": "第一百零六回全回 ¶1–¶%d" % len(CHAPS[106]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[107], "src": SRC_IDS[107], "layer": "L3", "system": "演义", "scope": "第一百零七回全回 ¶1–¶%d" % len(CHAPS[107]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[108], "src": SRC_IDS[108], "layer": "L3", "system": "演义", "scope": "第一百零八回全回 ¶1–¶%d" % len(CHAPS[108]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[109], "src": SRC_IDS[109], "layer": "L3", "system": "演义", "scope": "第一百零九回全回 ¶1–¶%d" % len(CHAPS[109]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[110], "src": SRC_IDS[110], "layer": "L3", "system": "演义", "scope": "第一百一十回全回 ¶1–¶%d" % len(CHAPS[110]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[111], "src": SRC_IDS[111], "layer": "L3", "system": "演义", "scope": "第一百一十一回全回 ¶1–¶%d" % len(CHAPS[111]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[112], "src": SRC_IDS[112], "layer": "L3", "system": "演义", "scope": "第一百一十二回全回 ¶1–¶%d" % len(CHAPS[112]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[113], "src": SRC_IDS[113], "layer": "L3", "system": "演义", "scope": "第一百一十三回全回 ¶1–¶%d" % len(CHAPS[113]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[114], "src": SRC_IDS[114], "layer": "L3", "system": "演义", "scope": "第一百一十四回全回 ¶1–¶%d" % len(CHAPS[114]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[115], "src": SRC_IDS[115], "layer": "L3", "system": "演义", "scope": "第一百一十五回全回 ¶1–¶%d" % len(CHAPS[115]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[116], "src": SRC_IDS[116], "layer": "L3", "system": "演义", "scope": "第一百一十六回全回 ¶1–¶%d" % len(CHAPS[116]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[117], "src": SRC_IDS[117], "layer": "L3", "system": "演义", "scope": "第一百一十七回全回 ¶1–¶%d" % len(CHAPS[117]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[118], "src": SRC_IDS[118], "layer": "L3", "system": "演义", "scope": "第一百一十八回全回 ¶1–¶%d" % len(CHAPS[118]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[119], "src": SRC_IDS[119], "layer": "L3", "system": "演义", "scope": "第一百一十九回全回 ¶1–¶%d" % len(CHAPS[119]), "date": "2026-12-09", "status": "待审",
+              "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"},
+             {"id": BATS[120], "src": SRC_IDS[120], "layer": "L3", "system": "演义", "scope": "第一百二十回全回 ¶1–¶%d" % len(CHAPS[120]), "date": "2026-12-09", "status": "待审",
               "note": "由 AI 按原文抽取，每条陈述都带逐字引文；与前几回已有词条合并；每位人物补投靠/归属履历（推定者注明依据）；待人工核对。"}]})
 # 校验：无残留花括号、无英文字母混入正文
 js = json.dumps(D_OUT, ensure_ascii=False)

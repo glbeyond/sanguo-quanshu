@@ -10,7 +10,7 @@ function createListApi(D) {
   const EMPTY_PH = /^〔(文中未载|不填[^〕]*|文中未明写|未考[^〕]*|待考|未对校|未录入)〕$/;
   function isEmptyVal(v){ v = String(v == null ? '' : v).trim(); return !v || EMPTY_PH.test(v) || v === '待定'; }
   const plain = t => String(t||'').replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g,'$1').replace(/[〔〕]/g,'');
-  function storyPos(r) { let best = 1e9; (r.ev||[]).forEach(v => { const p = passages[v.p]; if (!p) return; const i = Math.max(0, p.text.indexOf(v.quote||'')); best = Math.min(best, pbase(p) + i); }); return best; }
+  function storyPos(r) { let best = 1e15; (r.ev||[]).forEach(v => { const p = passages[v.p]; if (!p) return; const i = Math.max(0, p.text.indexOf(v.quote||'')); best = Math.min(best, pbase(p) + i); }); return best; }
   function nameOf(id) { if (/^UNI-/.test(id)) return (uniMap[id]||[{name:id}])[0].name; return byId[id] ? byId[id].name : id; }
 
 function personAliases(per, zi) {
@@ -116,7 +116,7 @@ function officePeople(oid) {
   const rows = D.careers.filter(r => (r.target || '').includes('[[' + oid + '|'));
   const posOf = who => {
     const names = personNameList(who);
-    let best = 1e9;
+    let best = 1e15;
     rows.forEach(r => (r.ev || []).forEach(v => {
       const p = passages[v.p], q = v.quote || '';
       names.forEach(t => {
@@ -126,7 +126,7 @@ function officePeople(oid) {
         best = Math.min(best, (p ? pbase(p) : storyPos(r)) + (i >= 0 ? i : 0) + j);
       });
     }));
-    if (best === 1e9) rows.filter(r => r.who === who).forEach(r => { best = Math.min(best, storyPos(r)); });
+    if (best === 1e15) rows.filter(r => r.who === who).forEach(r => { best = Math.min(best, storyPos(r)); });
     return best;
   };
   return uniqueIds(rows.map((r, i) => ({ who: r.who, pos: posOf(r.who), i })).sort((a, b) => a.pos - b.pos || a.i - b.i).map(r => r.who));
