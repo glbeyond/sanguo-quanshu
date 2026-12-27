@@ -470,6 +470,7 @@ function buildShell(lists) {
     meta: {
       title: D.meta.title, version: D.meta.version, notice: D.meta.notice,
       dataset: D.meta.dataset, paragraphs: D.meta.paragraphs,
+      books: D.meta.books || [],
       chapters: D.meta.chapters,
       counts: { entities: search.length, byType, passages: D.passages.length }
     },
