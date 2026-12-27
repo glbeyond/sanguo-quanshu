@@ -424,8 +424,9 @@ function chapterLinksHTML(items) {
 function chapterIndexHTML() {
   const srcSet = new Set((SH.meta.chapters || []).map(c => c.src));
   const books = catalogBooks().map(b => {
+    const id = 'book-' + String(b.book.id || '').replace(/[^A-Za-z0-9_-]/g, '');
     const groups = b.groups.map(g => `<section class="ch-groups">${g.label ? `<h3>${esc(g.label)}</h3>` : ''}${chapterLinksHTML(g.items)}</section>`).join('');
-    return `<section class="ch-book"><h2>${esc(b.book.name)}</h2>${groups}</section>`;
+    return `<details class="ch-book" id="${esc(id)}"><summary><h2>${esc(b.book.name)}</h2><span class="ch-book-state" aria-hidden="true"></span></summary><div class="ch-book-body">${groups}</div></details>`;
   }).join('');
   const others = SH.search.filter(s => s.type === 'source' && !srcSet.has(s.id));
   const rest = others.length ? `<h2>其他文献</h2><ul class="plain">${others.map(s => `<li>${A(s.id, s.name)} ${sysChip(s.systems[0] || '')}</li>`).join('')}</ul>` : '';
@@ -808,7 +809,7 @@ async function viewCategory(type, q, my) {
   const t = types[type];
   if (!t) return view404();
   if (type === 'source') {
-    page(`${crumbs([['首页', '#/'], ['索引', '#/categories'], [t.name]])}<div class="title"><h1>原文目录</h1></div><p class="small">原文先按书分组。各书按其自身分卷列出，点条目直接打开。</p>${chapterIndexHTML()}`, '原文');
+    page(`${crumbs([['首页', '#/'], ['索引', '#/categories'], [t.name]])}<div class="title"><h1>原文目录</h1></div><p class="small">原文先按书列出。点书名展开章回或分卷，再点条目打开。各书可分别展开或收起。</p>${chapterIndexHTML()}`, '原文');
     return;
   }
   const url = listUrl(type);
