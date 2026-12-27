@@ -1,731 +1,858 @@
 {
  "meta": {
   "title": "三国全书",
-  "version": "v0.6 · 《三国演义》第一至一百二十回",
+  "version": "v0.6.1 · 《三国演义》第一至一百二十回",
   "demo": false,
   "notice": "当前收录：《三国演义》第一至一百二十回（全书，毛宗岗本），待人工核对。",
   "dataset": "《三国演义》第一至一百二十回（毛宗岗本）",
   "paragraphs": 3222,
+  "books": [
+   {
+    "id": "yanyi",
+    "name": "《三国演义》",
+    "group": "tens"
+   }
+  ],
   "chapters": [
    {
     "ch": 1,
     "name": "第一回",
     "src": "SRC-YY01-0001",
-    "paragraphs": 18
+    "paragraphs": 18,
+    "book": "yanyi"
    },
    {
     "ch": 2,
     "name": "第二回",
     "src": "SRC-YY02-0001",
-    "paragraphs": 22
+    "paragraphs": 22,
+    "book": "yanyi"
    },
    {
     "ch": 3,
     "name": "第三回",
     "src": "SRC-YY03-0001",
-    "paragraphs": 20
+    "paragraphs": 20,
+    "book": "yanyi"
    },
    {
     "ch": 4,
     "name": "第四回",
     "src": "SRC-YY04-0001",
-    "paragraphs": 29
+    "paragraphs": 29,
+    "book": "yanyi"
    },
    {
     "ch": 5,
     "name": "第五回",
     "src": "SRC-YY05-0001",
-    "paragraphs": 33
+    "paragraphs": 33,
+    "book": "yanyi"
    },
    {
     "ch": 6,
     "name": "第六回",
     "src": "SRC-YY06-0001",
-    "paragraphs": 16
+    "paragraphs": 16,
+    "book": "yanyi"
    },
    {
     "ch": 7,
     "name": "第七回",
     "src": "SRC-YY07-0001",
-    "paragraphs": 18
+    "paragraphs": 18,
+    "book": "yanyi"
    },
    {
     "ch": 8,
     "name": "第八回",
     "src": "SRC-YY08-0001",
-    "paragraphs": 20
+    "paragraphs": 20,
+    "book": "yanyi"
    },
    {
     "ch": 9,
     "name": "第九回",
     "src": "SRC-YY09-0001",
-    "paragraphs": 24
+    "paragraphs": 24,
+    "book": "yanyi"
    },
    {
     "ch": 10,
     "name": "第十回",
     "src": "SRC-YY10-0001",
-    "paragraphs": 19
+    "paragraphs": 19,
+    "book": "yanyi"
    },
    {
     "ch": 11,
     "name": "第十一回",
     "src": "SRC-YY11-0001",
-    "paragraphs": 27
+    "paragraphs": 27,
+    "book": "yanyi"
    },
    {
     "ch": 12,
     "name": "第十二回",
     "src": "SRC-YY12-0001",
-    "paragraphs": 26
+    "paragraphs": 26,
+    "book": "yanyi"
    },
    {
     "ch": 13,
     "name": "第十三回",
     "src": "SRC-YY13-0001",
-    "paragraphs": 35
+    "paragraphs": 35,
+    "book": "yanyi"
    },
    {
     "ch": 14,
     "name": "第十四回",
     "src": "SRC-YY14-0001",
-    "paragraphs": 42
+    "paragraphs": 42,
+    "book": "yanyi"
    },
    {
     "ch": 15,
     "name": "第十五回",
     "src": "SRC-YY15-0001",
-    "paragraphs": 47
+    "paragraphs": 47,
+    "book": "yanyi"
    },
    {
     "ch": 16,
     "name": "第十六回",
     "src": "SRC-YY16-0001",
-    "paragraphs": 47
+    "paragraphs": 47,
+    "book": "yanyi"
    },
    {
     "ch": 17,
     "name": "第十七回",
     "src": "SRC-YY17-0001",
-    "paragraphs": 29
+    "paragraphs": 29,
+    "book": "yanyi"
    },
    {
     "ch": 18,
     "name": "第十八回",
     "src": "SRC-YY18-0001",
-    "paragraphs": 28
+    "paragraphs": 28,
+    "book": "yanyi"
    },
    {
     "ch": 19,
     "name": "第十九回",
     "src": "SRC-YY19-0001",
-    "paragraphs": 49
+    "paragraphs": 49,
+    "book": "yanyi"
    },
    {
     "ch": 20,
     "name": "第二十回",
     "src": "SRC-YY20-0001",
-    "paragraphs": 24
+    "paragraphs": 24,
+    "book": "yanyi"
    },
    {
     "ch": 21,
     "name": "第二十一回",
     "src": "SRC-YY21-0001",
-    "paragraphs": 31
+    "paragraphs": 31,
+    "book": "yanyi"
    },
    {
     "ch": 22,
     "name": "第二十二回",
     "src": "SRC-YY22-0001",
-    "paragraphs": 33
+    "paragraphs": 33,
+    "book": "yanyi"
    },
    {
     "ch": 23,
     "name": "第二十三回",
     "src": "SRC-YY23-0001",
-    "paragraphs": 31
+    "paragraphs": 31,
+    "book": "yanyi"
    },
    {
     "ch": 24,
     "name": "第二十四回",
     "src": "SRC-YY24-0001",
-    "paragraphs": 19
+    "paragraphs": 19,
+    "book": "yanyi"
    },
    {
     "ch": 25,
     "name": "第二十五回",
     "src": "SRC-YY25-0001",
-    "paragraphs": 31
+    "paragraphs": 31,
+    "book": "yanyi"
    },
    {
     "ch": 26,
     "name": "第二十六回",
     "src": "SRC-YY26-0001",
-    "paragraphs": 27
+    "paragraphs": 27,
+    "book": "yanyi"
    },
    {
     "ch": 27,
     "name": "第二十七回",
     "src": "SRC-YY27-0001",
-    "paragraphs": 16
+    "paragraphs": 16,
+    "book": "yanyi"
    },
    {
     "ch": 28,
     "name": "第二十八回",
     "src": "SRC-YY28-0001",
-    "paragraphs": 36
+    "paragraphs": 36,
+    "book": "yanyi"
    },
    {
     "ch": 29,
     "name": "第二十九回",
     "src": "SRC-YY29-0001",
-    "paragraphs": 35
+    "paragraphs": 35,
+    "book": "yanyi"
    },
    {
     "ch": 30,
     "name": "第三十回",
     "src": "SRC-YY30-0001",
-    "paragraphs": 36
+    "paragraphs": 36,
+    "book": "yanyi"
    },
    {
     "ch": 31,
     "name": "第三十一回",
     "src": "SRC-YY31-0001",
-    "paragraphs": 33
+    "paragraphs": 33,
+    "book": "yanyi"
    },
    {
     "ch": 32,
     "name": "第三十二回",
     "src": "SRC-YY32-0001",
-    "paragraphs": 34
+    "paragraphs": 34,
+    "book": "yanyi"
    },
    {
     "ch": 33,
     "name": "第三十三回",
     "src": "SRC-YY33-0001",
-    "paragraphs": 40
+    "paragraphs": 40,
+    "book": "yanyi"
    },
    {
     "ch": 34,
     "name": "第三十四回",
     "src": "SRC-YY34-0001",
-    "paragraphs": 31
+    "paragraphs": 31,
+    "book": "yanyi"
    },
    {
     "ch": 35,
     "name": "第三十五回",
     "src": "SRC-YY35-0001",
-    "paragraphs": 26
+    "paragraphs": 26,
+    "book": "yanyi"
    },
    {
     "ch": 36,
     "name": "第三十六回",
     "src": "SRC-YY36-0001",
-    "paragraphs": 27
+    "paragraphs": 27,
+    "book": "yanyi"
    },
    {
     "ch": 37,
     "name": "第三十七回",
     "src": "SRC-YY37-0001",
-    "paragraphs": 32
+    "paragraphs": 32,
+    "book": "yanyi"
    },
    {
     "ch": 38,
     "name": "第三十八回",
     "src": "SRC-YY38-0001",
-    "paragraphs": 33
+    "paragraphs": 33,
+    "book": "yanyi"
    },
    {
     "ch": 39,
     "name": "第三十九回",
     "src": "SRC-YY39-0001",
-    "paragraphs": 32
+    "paragraphs": 32,
+    "book": "yanyi"
    },
    {
     "ch": 40,
     "name": "第四十回",
     "src": "SRC-YY40-0001",
-    "paragraphs": 34
+    "paragraphs": 34,
+    "book": "yanyi"
    },
    {
     "ch": 41,
     "name": "第四十一回",
     "src": "SRC-YY41-0001",
-    "paragraphs": 47
+    "paragraphs": 47,
+    "book": "yanyi"
    },
    {
     "ch": 42,
     "name": "第四十二回",
     "src": "SRC-YY42-0001",
-    "paragraphs": 30
+    "paragraphs": 30,
+    "book": "yanyi"
    },
    {
     "ch": 43,
     "name": "第四十三回",
     "src": "SRC-YY43-0001",
-    "paragraphs": 30
+    "paragraphs": 30,
+    "book": "yanyi"
    },
    {
     "ch": 44,
     "name": "第四十四回",
     "src": "SRC-YY44-0001",
-    "paragraphs": 29
+    "paragraphs": 29,
+    "book": "yanyi"
    },
    {
     "ch": 45,
     "name": "第四十五回",
     "src": "SRC-YY45-0001",
-    "paragraphs": 36
+    "paragraphs": 36,
+    "book": "yanyi"
    },
    {
     "ch": 46,
     "name": "第四十六回",
     "src": "SRC-YY46-0001",
-    "paragraphs": 26
+    "paragraphs": 26,
+    "book": "yanyi"
    },
    {
     "ch": 47,
     "name": "第四十七回",
     "src": "SRC-YY47-0001",
-    "paragraphs": 27
+    "paragraphs": 27,
+    "book": "yanyi"
    },
    {
     "ch": 48,
     "name": "第四十八回",
     "src": "SRC-YY48-0001",
-    "paragraphs": 23
+    "paragraphs": 23,
+    "book": "yanyi"
    },
    {
     "ch": 49,
     "name": "第四十九回",
     "src": "SRC-YY49-0001",
-    "paragraphs": 33
+    "paragraphs": 33,
+    "book": "yanyi"
    },
    {
     "ch": 50,
     "name": "第五十回",
     "src": "SRC-YY50-0001",
-    "paragraphs": 28
+    "paragraphs": 28,
+    "book": "yanyi"
    },
    {
     "ch": 51,
     "name": "第五十一回",
     "src": "SRC-YY51-0001",
-    "paragraphs": 31
+    "paragraphs": 31,
+    "book": "yanyi"
    },
    {
     "ch": 52,
     "name": "第五十二回",
     "src": "SRC-YY52-0001",
-    "paragraphs": 24
+    "paragraphs": 24,
+    "book": "yanyi"
    },
    {
     "ch": 53,
     "name": "第五十三回",
     "src": "SRC-YY53-0001",
-    "paragraphs": 31
+    "paragraphs": 31,
+    "book": "yanyi"
    },
    {
     "ch": 54,
     "name": "第五十四回",
     "src": "SRC-YY54-0001",
-    "paragraphs": 37
+    "paragraphs": 37,
+    "book": "yanyi"
    },
    {
     "ch": 55,
     "name": "第五十五回",
     "src": "SRC-YY55-0001",
-    "paragraphs": 21
+    "paragraphs": 21,
+    "book": "yanyi"
    },
    {
     "ch": 56,
     "name": "第五十六回",
     "src": "SRC-YY56-0001",
-    "paragraphs": 22
+    "paragraphs": 22,
+    "book": "yanyi"
    },
    {
     "ch": 57,
     "name": "第五十七回",
     "src": "SRC-YY57-0001",
-    "paragraphs": 38
+    "paragraphs": 38,
+    "book": "yanyi"
    },
    {
     "ch": 58,
     "name": "第五十八回",
     "src": "SRC-YY58-0001",
-    "paragraphs": 26
+    "paragraphs": 26,
+    "book": "yanyi"
    },
    {
     "ch": 59,
     "name": "第五十九回",
     "src": "SRC-YY59-0001",
-    "paragraphs": 26
+    "paragraphs": 26,
+    "book": "yanyi"
    },
    {
     "ch": 60,
     "name": "第六十回",
     "src": "SRC-YY60-0001",
-    "paragraphs": 38
+    "paragraphs": 38,
+    "book": "yanyi"
    },
    {
     "ch": 61,
     "name": "第六十一回",
     "src": "SRC-YY61-0001",
-    "paragraphs": 37
+    "paragraphs": 37,
+    "book": "yanyi"
    },
    {
     "ch": 62,
     "name": "第六十二回",
     "src": "SRC-YY62-0001",
-    "paragraphs": 33
+    "paragraphs": 33,
+    "book": "yanyi"
    },
    {
     "ch": 63,
     "name": "第六十三回",
     "src": "SRC-YY63-0001",
-    "paragraphs": 29
+    "paragraphs": 29,
+    "book": "yanyi"
    },
    {
     "ch": 64,
     "name": "第六十四回",
     "src": "SRC-YY64-0001",
-    "paragraphs": 30
+    "paragraphs": 30,
+    "book": "yanyi"
    },
    {
     "ch": 65,
     "name": "第六十五回",
     "src": "SRC-YY65-0001",
-    "paragraphs": 27
+    "paragraphs": 27,
+    "book": "yanyi"
    },
    {
     "ch": 66,
     "name": "第六十六回",
     "src": "SRC-YY66-0001",
-    "paragraphs": 32
+    "paragraphs": 32,
+    "book": "yanyi"
    },
    {
     "ch": 67,
     "name": "第六十七回",
     "src": "SRC-YY67-0001",
-    "paragraphs": 37
+    "paragraphs": 37,
+    "book": "yanyi"
    },
    {
     "ch": 68,
     "name": "第六十八回",
     "src": "SRC-YY68-0001",
-    "paragraphs": 28
+    "paragraphs": 28,
+    "book": "yanyi"
    },
    {
     "ch": 69,
     "name": "第六十九回",
     "src": "SRC-YY69-0001",
-    "paragraphs": 28
+    "paragraphs": 28,
+    "book": "yanyi"
    },
    {
     "ch": 70,
     "name": "第七十回",
     "src": "SRC-YY70-0001",
-    "paragraphs": 25
+    "paragraphs": 25,
+    "book": "yanyi"
    },
    {
     "ch": 71,
     "name": "第七十一回",
     "src": "SRC-YY71-0001",
-    "paragraphs": 24
+    "paragraphs": 24,
+    "book": "yanyi"
    },
    {
     "ch": 72,
     "name": "第七十二回",
     "src": "SRC-YY72-0001",
-    "paragraphs": 19
+    "paragraphs": 19,
+    "book": "yanyi"
    },
    {
     "ch": 73,
     "name": "第七十三回",
     "src": "SRC-YY73-0001",
-    "paragraphs": 27
+    "paragraphs": 27,
+    "book": "yanyi"
    },
    {
     "ch": 74,
     "name": "第七十四回",
     "src": "SRC-YY74-0001",
-    "paragraphs": 19
+    "paragraphs": 19,
+    "book": "yanyi"
    },
    {
     "ch": 75,
     "name": "第七十五回",
     "src": "SRC-YY75-0001",
-    "paragraphs": 18
+    "paragraphs": 18,
+    "book": "yanyi"
    },
    {
     "ch": 76,
     "name": "第七十六回",
     "src": "SRC-YY76-0001",
-    "paragraphs": 21
+    "paragraphs": 21,
+    "book": "yanyi"
    },
    {
     "ch": 77,
     "name": "第七十七回",
     "src": "SRC-YY77-0001",
-    "paragraphs": 22
+    "paragraphs": 22,
+    "book": "yanyi"
    },
    {
     "ch": 78,
     "name": "第七十八回",
     "src": "SRC-YY78-0001",
-    "paragraphs": 20
+    "paragraphs": 20,
+    "book": "yanyi"
    },
    {
     "ch": 79,
     "name": "第七十九回",
     "src": "SRC-YY79-0001",
-    "paragraphs": 24
+    "paragraphs": 24,
+    "book": "yanyi"
    },
    {
     "ch": 80,
     "name": "第八十回",
     "src": "SRC-YY80-0001",
-    "paragraphs": 25
+    "paragraphs": 25,
+    "book": "yanyi"
    },
    {
     "ch": 81,
     "name": "第八十一回",
     "src": "SRC-YY81-0001",
-    "paragraphs": 18
+    "paragraphs": 18,
+    "book": "yanyi"
    },
    {
     "ch": 82,
     "name": "第八十二回",
     "src": "SRC-YY82-0001",
-    "paragraphs": 17
+    "paragraphs": 17,
+    "book": "yanyi"
    },
    {
     "ch": 83,
     "name": "第八十三回",
     "src": "SRC-YY83-0001",
-    "paragraphs": 25
+    "paragraphs": 25,
+    "book": "yanyi"
    },
    {
     "ch": 84,
     "name": "第八十四回",
     "src": "SRC-YY84-0001",
-    "paragraphs": 28
+    "paragraphs": 28,
+    "book": "yanyi"
    },
    {
     "ch": 85,
     "name": "第八十五回",
     "src": "SRC-YY85-0001",
-    "paragraphs": 23
+    "paragraphs": 23,
+    "book": "yanyi"
    },
    {
     "ch": 86,
     "name": "第八十六回",
     "src": "SRC-YY86-0001",
-    "paragraphs": 21
+    "paragraphs": 21,
+    "book": "yanyi"
    },
    {
     "ch": 87,
     "name": "第八十七回",
     "src": "SRC-YY87-0001",
-    "paragraphs": 23
+    "paragraphs": 23,
+    "book": "yanyi"
    },
    {
     "ch": 88,
     "name": "第八十八回",
     "src": "SRC-YY88-0001",
-    "paragraphs": 23
+    "paragraphs": 23,
+    "book": "yanyi"
    },
    {
     "ch": 89,
     "name": "第八十九回",
     "src": "SRC-YY89-0001",
-    "paragraphs": 26
+    "paragraphs": 26,
+    "book": "yanyi"
    },
    {
     "ch": 90,
     "name": "第九十回",
     "src": "SRC-YY90-0001",
-    "paragraphs": 25
+    "paragraphs": 25,
+    "book": "yanyi"
    },
    {
     "ch": 91,
     "name": "第九十一回",
     "src": "SRC-YY91-0001",
-    "paragraphs": 27
+    "paragraphs": 27,
+    "book": "yanyi"
    },
    {
     "ch": 92,
     "name": "第九十二回",
     "src": "SRC-YY92-0001",
-    "paragraphs": 21
+    "paragraphs": 21,
+    "book": "yanyi"
    },
    {
     "ch": 93,
     "name": "第九十三回",
     "src": "SRC-YY93-0001",
-    "paragraphs": 18
+    "paragraphs": 18,
+    "book": "yanyi"
    },
    {
     "ch": 94,
     "name": "第九十四回",
     "src": "SRC-YY94-0001",
-    "paragraphs": 19
+    "paragraphs": 19,
+    "book": "yanyi"
    },
    {
     "ch": 95,
     "name": "第九十五回",
     "src": "SRC-YY95-0001",
-    "paragraphs": 21
+    "paragraphs": 21,
+    "book": "yanyi"
    },
    {
     "ch": 96,
     "name": "第九十六回",
     "src": "SRC-YY96-0001",
-    "paragraphs": 19
+    "paragraphs": 19,
+    "book": "yanyi"
    },
    {
     "ch": 97,
     "name": "第九十七回",
     "src": "SRC-YY97-0001",
-    "paragraphs": 26
+    "paragraphs": 26,
+    "book": "yanyi"
    },
    {
     "ch": 98,
     "name": "第九十八回",
     "src": "SRC-YY98-0001",
-    "paragraphs": 25
+    "paragraphs": 25,
+    "book": "yanyi"
    },
    {
     "ch": 99,
     "name": "第九十九回",
     "src": "SRC-YY99-0001",
-    "paragraphs": 30
+    "paragraphs": 30,
+    "book": "yanyi"
    },
    {
     "ch": 100,
     "name": "第一百回",
     "src": "SRC-YY100-0001",
-    "paragraphs": 22
+    "paragraphs": 22,
+    "book": "yanyi"
    },
    {
     "ch": 101,
     "name": "第一百零一回",
     "src": "SRC-YY101-0001",
-    "paragraphs": 26
+    "paragraphs": 26,
+    "book": "yanyi"
    },
    {
     "ch": 102,
     "name": "第一百零二回",
     "src": "SRC-YY102-0001",
-    "paragraphs": 31
+    "paragraphs": 31,
+    "book": "yanyi"
    },
    {
     "ch": 103,
     "name": "第一百零三回",
     "src": "SRC-YY103-0001",
-    "paragraphs": 28
+    "paragraphs": 28,
+    "book": "yanyi"
    },
    {
     "ch": 104,
     "name": "第一百零四回",
     "src": "SRC-YY104-0001",
-    "paragraphs": 22
+    "paragraphs": 22,
+    "book": "yanyi"
    },
    {
     "ch": 105,
     "name": "第一百零五回",
     "src": "SRC-YY105-0001",
-    "paragraphs": 28
+    "paragraphs": 28,
+    "book": "yanyi"
    },
    {
     "ch": 106,
     "name": "第一百零六回",
     "src": "SRC-YY106-0001",
-    "paragraphs": 18
+    "paragraphs": 18,
+    "book": "yanyi"
    },
    {
     "ch": 107,
     "name": "第一百零七回",
     "src": "SRC-YY107-0001",
-    "paragraphs": 25
+    "paragraphs": 25,
+    "book": "yanyi"
    },
    {
     "ch": 108,
     "name": "第一百零八回",
     "src": "SRC-YY108-0001",
-    "paragraphs": 21
+    "paragraphs": 21,
+    "book": "yanyi"
    },
    {
     "ch": 109,
     "name": "第一百零九回",
     "src": "SRC-YY109-0001",
-    "paragraphs": 21
+    "paragraphs": 21,
+    "book": "yanyi"
    },
    {
     "ch": 110,
     "name": "第一百一十回",
     "src": "SRC-YY110-0001",
-    "paragraphs": 18
+    "paragraphs": 18,
+    "book": "yanyi"
    },
    {
     "ch": 111,
     "name": "第一百一十一回",
     "src": "SRC-YY111-0001",
-    "paragraphs": 14
+    "paragraphs": 14,
+    "book": "yanyi"
    },
    {
     "ch": 112,
     "name": "第一百一十二回",
     "src": "SRC-YY112-0001",
-    "paragraphs": 21
+    "paragraphs": 21,
+    "book": "yanyi"
    },
    {
     "ch": 113,
     "name": "第一百一十三回",
     "src": "SRC-YY113-0001",
-    "paragraphs": 17
+    "paragraphs": 17,
+    "book": "yanyi"
    },
    {
     "ch": 114,
     "name": "第一百一十四回",
     "src": "SRC-YY114-0001",
-    "paragraphs": 22
+    "paragraphs": 22,
+    "book": "yanyi"
    },
    {
     "ch": 115,
     "name": "第一百一十五回",
     "src": "SRC-YY115-0001",
-    "paragraphs": 16
+    "paragraphs": 16,
+    "book": "yanyi"
    },
    {
     "ch": 116,
     "name": "第一百一十六回",
     "src": "SRC-YY116-0001",
-    "paragraphs": 16
+    "paragraphs": 16,
+    "book": "yanyi"
    },
    {
     "ch": 117,
     "name": "第一百一十七回",
     "src": "SRC-YY117-0001",
-    "paragraphs": 22
+    "paragraphs": 22,
+    "book": "yanyi"
    },
    {
     "ch": 118,
     "name": "第一百一十八回",
     "src": "SRC-YY118-0001",
-    "paragraphs": 22
+    "paragraphs": 22,
+    "book": "yanyi"
    },
    {
     "ch": 119,
     "name": "第一百一十九回",
     "src": "SRC-YY119-0001",
-    "paragraphs": 25
+    "paragraphs": 25,
+    "book": "yanyi"
    },
    {
     "ch": 120,
     "name": "第一百二十回",
     "src": "SRC-YY120-0001",
-    "paragraphs": 34
+    "paragraphs": 34,
+    "book": "yanyi"
    }
   ],
   "schema": "对应《资料维度清单》与《通用资料录入模板》：10 种资料 + 5 种关系记录 + 来源层级 L1–L5 + 知识体系 + 出处 + 状态 + 同源标记 + 来源对照组",

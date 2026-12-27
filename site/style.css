@@ -368,8 +368,10 @@ body:not(.research) .sysbar .sb-l,body:not(.research) .sysbar .sbtn{display:none
 .hero{text-align:center}
 .hero .scope{color:var(--ink2);margin:0 auto 14px;max-width:40em;font:15px/1.7 var(--sans)}
 .bigsearch{position:relative;flex-wrap:wrap}
+.ch-book{margin:8px 0 22px}
+.ch-book>h2{font-size:22px;margin:18px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
 .ch-groups{margin:8px 0 18px}
-.ch-groups h2{font-size:18px;margin:16px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.ch-groups h2,.ch-groups h3{font-size:18px;margin:16px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
 .ch-links{display:flex;flex-wrap:wrap;gap:8px}
 .ch-links a{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);font:15px var(--sans);text-decoration:none}
 .ch-links a:hover{border-color:var(--accent);text-decoration:none}

@@ -1065,9 +1065,11 @@ CH = 120
 exec(open(os.path.join(HERE, "yy_zi_fill_entries.py"), encoding="utf8").read())
 CH = 1
 
-D_OUT = {"meta": {"title": "三国全书", "version": "v0.6 · 《三国演义》第一至一百二十回", "demo": False,
+D_OUT = {"meta": {"title": "三国全书", "version": "v0.6.1 · 《三国演义》第一至一百二十回", "demo": False,
   "notice": "当前收录：《三国演义》第一至一百二十回（全书，毛宗岗本），待人工核对。",
-  "dataset": "《三国演义》第一至一百二十回（毛宗岗本）", "paragraphs": len(PASSAGES), "chapters": [{"ch": c, "name": CN[c], "src": SRC_IDS[c], "paragraphs": len(CHAPS[c])} for c in range(1, 121)],
+  "dataset": "《三国演义》第一至一百二十回（毛宗岗本）", "paragraphs": len(PASSAGES),
+  "books": [{"id": "yanyi", "name": "《三国演义》", "group": "tens"}],
+  "chapters": [{"ch": c, "name": CN[c], "src": SRC_IDS[c], "paragraphs": len(CHAPS[c]), "book": "yanyi"} for c in range(1, 121)],
   "schema": "对应《资料维度清单》与《通用资料录入模板》：10 种资料 + 5 种关系记录 + 来源层级 L1–L5 + 知识体系 + 出处 + 状态 + 同源标记 + 来源对照组",
   "featured": [[KEY["刘备"].replace("PER-","UNI-"), "刘备（人物）"], [KEY["桃园结义"], "桃园结义（事件）"], [KEY["黄巾起义"], "黄巾起义（战争）"], [KEY["大兴山之战"], "大兴山之战（战斗）"],
                [KEY["青龙偃月刀"], "青龙偃月刀（器物）"], [KEY["涿县"], "涿县（地点）"], [next(d["id"] for d in DISP if "丈八" in d["name"]), "丈八点钢矛异写（争议）"], [KEY["张飞怒鞭督邮"], "张飞怒鞭督邮（事件）"], [KEY["孙坚"].replace("PER-","UNI-"), "孙坚（人物）"], [KEY["董卓"].replace("PER-","UNI-"), "董卓（人物）"], [KEY["温明园议废立"], "温明园议废立（事件）"], [KEY["赤兔马"], "赤兔马（器物）"], [KEY["曹操行刺献刀"], "曹操行刺献刀（事件）"],

@@ -366,8 +366,7 @@ function clampPage(kind, type, q, n, pages) {
   return page;
 }
 
-function chapterGroups() {
-  const chs = SH.meta.chapters || [];
+function tensGroups(chs) {
   const out = [];
   for (let i = 0; i < chs.length; i += 10) {
     const slice = chs.slice(i, i + 10);
@@ -377,12 +376,60 @@ function chapterGroups() {
   }
   return out;
 }
+function partGroups(chs) {
+  const out = [], idx = {};
+  chs.forEach(c => {
+    const label = c.part || '';
+    if (!Object.prototype.hasOwnProperty.call(idx, label)) {
+      idx[label] = out.length;
+      out.push({ label, items: [] });
+    }
+    out[idx[label]].items.push(c);
+  });
+  return out.filter(g => g.items.length);
+}
+function bookSubgroups(book, items) {
+  const kind = (book && book.group) || '';
+  if (kind === 'part' || items.some(c => c.part)) return partGroups(items);
+  if (kind === 'tens' || (items.length && items.every(c => /回$/.test(c.name || '')))) return tensGroups(items);
+  return items.length ? [{ label: '', items }] : [];
+}
+function catalogBooks() {
+  const chs = SH.meta.chapters || [];
+  const listed = SH.meta.books || [];
+  const fallbackId = (listed[0] && listed[0].id) || 'yanyi';
+  const byBook = {};
+  chs.forEach(c => {
+    const id = c.book || fallbackId;
+    (byBook[id] = byBook[id] || []).push(c);
+  });
+  const out = [], seen = {};
+  listed.forEach(b => {
+    const items = byBook[b.id] || [];
+    if (!items.length) return;   // 尚未收录的书不显示
+    seen[b.id] = 1;
+    out.push({ book: b, groups: bookSubgroups(b, items) });
+  });
+  Object.keys(byBook).forEach(id => {
+    if (seen[id]) return;
+    const items = byBook[id];
+    const name = (items[0] && items[0].bookName) || (id === 'yanyi' ? '《三国演义》' : id);
+    out.push({ book: { id, name }, groups: bookSubgroups({}, items) });
+  });
+  return out;
+}
+function chapterLinksHTML(items) {
+  return `<div class="ch-links">${items.map(c => `<a href="#/source/${c.src}">${esc(c.name)}<small>${c.paragraphs} 段</small></a>`).join('')}</div>`;
+}
 function chapterIndexHTML() {
   const srcSet = new Set((SH.meta.chapters || []).map(c => c.src));
-  const groups = chapterGroups().map(g => `<section class="ch-groups"><h2>${esc(g.label)}</h2><div class="ch-links">${g.items.map(c => `<a href="#/source/${c.src}">${esc(c.name)}<small>${c.paragraphs} 段</small></a>`).join('')}</div></section>`).join('');
+  const books = catalogBooks().map(b => {
+    const groups = b.groups.map(g => `<section class="ch-groups">${g.label ? `<h3>${esc(g.label)}</h3>` : ''}${chapterLinksHTML(g.items)}</section>`).join('');
+    return `<section class="ch-book"><h2>${esc(b.book.name)}</h2>${groups}</section>`;
+  }).join('');
   const others = SH.search.filter(s => s.type === 'source' && !srcSet.has(s.id));
   const rest = others.length ? `<h2>其他文献</h2><ul class="plain">${others.map(s => `<li>${A(s.id, s.name)} ${sysChip(s.systems[0] || '')}</li>`).join('')}</ul>` : '';
-  return groups + rest;
+  return books + rest;
 }
 function spotlightHTML() {
   const s = SH.spotlight;
@@ -761,7 +808,7 @@ async function viewCategory(type, q, my) {
   const t = types[type];
   if (!t) return view404();
   if (type === 'source') {
-    page(`${crumbs([['首页', '#/'], ['索引', '#/categories'], [t.name]])}<div class="title"><h1>原文目录</h1></div><p class="small">一百二十回按十回一组。点回目直接打开。</p>${chapterIndexHTML()}`, '原文');
+    page(`${crumbs([['首页', '#/'], ['索引', '#/categories'], [t.name]])}<div class="title"><h1>原文目录</h1></div><p class="small">原文先按书分组。各书按其自身分卷列出，点条目直接打开。</p>${chapterIndexHTML()}`, '原文');
     return;
   }
   const url = listUrl(type);
